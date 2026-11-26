@@ -44,6 +44,7 @@ const user = {
   lastLoginAt: doc.lastLoginAt ?? null,
   isBlocked: doc.isBlocked ?? false,
   blockedAt: doc.blockedAt ?? null,
+  isDeleted: doc.isDeleted ?? false,
   company: mapCompany(doc.company),
 };
 
@@ -160,6 +161,33 @@ async updatePassword(userId, passwordHash) {
 
   async deleteRefreshToken(token) {
     await RefreshToken.deleteOne({ token });
+  },
+
+  // Wipes personal data but keeps the document so projects, assets and media
+  // that reference this user (createdBy/updatedBy etc.) are not broken.
+  async anonymizeUser(userId, passwordHash) {
+    if (!userId) return null;
+    const placeholder = `deleted:${userId}`;
+
+    await User.updateOne(
+      { _id: new mongoose.Types.ObjectId(userId) },
+      {
+        $set: {
+          username: "Deleted user",
+          usernameLower: placeholder,
+          phone: placeholder,
+          name: null,
+          serviceCities: [],
+          isProfileCompleted: false,
+          isPhoneVerified: false,
+          passwordHash,
+          isBlocked: true,
+          blockedAt: new Date(),
+          isDeleted: true,
+          deletedAt: new Date(),
+        },
+      }
+    );
   },
 
   async deleteAllRefreshTokens(userId) {

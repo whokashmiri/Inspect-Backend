@@ -1,4 +1,5 @@
 import express from "express";
+import { fileURLToPath } from "node:url";
 import authRoutes from "./presentation/routes/auth.routes.js";
 import projectRoutes from "./presentation/routes/project.routes.js";
 import folderAssetRoutes from "./presentation/routes/folder.routes.js";
@@ -15,6 +16,22 @@ app.use(express.json());
 
 app.get("/", (_req, res) => {
   res.json({ status: "ok", service: "inspect-backend" });
+});
+
+// Public (no auth) privacy policy page – used for app store listings.
+const privacyPolicyPath = fileURLToPath(
+  new URL("./presentation/public/privacy-policy.html", import.meta.url)
+);
+app.get(["/privacy-policy", "/privacy"], (_req, res) => {
+  res.sendFile(privacyPolicyPath);
+});
+
+// Public (no auth) account deletion request page – required by app stores.
+const deleteAccountPath = fileURLToPath(
+  new URL("./presentation/public/delete-account.html", import.meta.url)
+);
+app.get(["/delete-account", "/account-deletion"], (_req, res) => {
+  res.sendFile(deleteAccountPath);
 });
 
 

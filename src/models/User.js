@@ -79,6 +79,19 @@ isProfileCompleted: {
       type: Date,
       default: null,
     },
+
+    // Account deletion: personal data is wiped, the document is kept so
+    // company projects/assets that reference this user stay intact.
+    isDeleted: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

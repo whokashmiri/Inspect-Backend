@@ -14,6 +14,7 @@ import {
   requestPasswordResetOtpSchema,
 verifyPasswordResetOtpSchema,
 resetPasswordSchema,
+deleteAccountSchema,
 } from "../validators/auth.validators.js";
 
 const router = Router();
@@ -55,6 +56,13 @@ router.post(
   "/forgot-password/reset",
   validate(resetPasswordSchema),
   asyncWrap(authController.resetPassword)
+);
+
+// DELETE ACCOUNT (public – verified by phone + password)
+router.post(
+  "/delete-account",
+  validate(deleteAccountSchema),
+  asyncWrap(authController.deleteAccount)
 );
 
 // LOGIN

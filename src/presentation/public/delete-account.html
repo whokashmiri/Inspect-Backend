@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ValueTech – Delete Account | حذف الحساب</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#2A324B;background:#fff;line-height:1.6}
+main{max-width:560px;margin:0 auto;padding:32px 20px 64px}
+nav{display:flex;gap:16px;justify-content:flex-end}
+nav button{background:none;border:none;color:#2A324B;text-decoration:underline;cursor:pointer;font:inherit}
+h1{font-size:26px;margin:16px 0 8px}
+h2{font-size:16px;margin:20px 0 6px}
+ul{padding-inline-start:22px;margin:0}
+.muted{color:#767B91;font-size:14px}
+.box{border:1px solid #C7CCDB;border-radius:12px;padding:14px 16px;background:#F8F9FC;margin:16px 0}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+input[type=tel],input[type=password]{box-sizing:border-box;width:100%;padding:12px;border:1px solid #C7CCDB;border-radius:10px;font:inherit}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:18px}
+.check input{margin-top:5px}
+button.primary{margin-top:20px;width:100%;padding:13px;border:none;border-radius:10px;background:#B3261E;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.primary:disabled{opacity:.5;cursor:default}
+.msg{margin-top:16px;padding:12px;border-radius:10px;display:none}
+.msg.err{display:block;background:#FDECEA;color:#B3261E}
+.msg.ok{display:block;background:#E8F5E9;color:#1B5E20}
+a{color:#2A324B}
+</style>
+</head>
+<body>
+<main id="root">
+  <nav><button type="button" id="langBtn"></button></nav>
+  <h1 data-i18n="title"></h1>
+  <p data-i18n="intro"></p>
+
+  <div class="box">
+    <h2 data-i18n="deletedTitle"></h2>
+    <ul><li data-i18n="d1"></li><li data-i18n="d2"></li><li data-i18n="d3"></li></ul>
+    <h2 data-i18n="keptTitle"></h2>
+    <ul><li data-i18n="k1"></li><li data-i18n="k2"></li></ul>
+  </div>
+
+  <form id="form" novalidate>
+    <label for="phone" data-i18n="phone"></label>
+    <input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="05XXXXXXXX" required>
+    <label for="password" data-i18n="password"></label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <label class="check"><input id="confirm" type="checkbox"><span data-i18n="confirm"></span></label>
+    <button class="primary" id="submit" type="submit" disabled data-i18n="submit"></button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+
+  <p class="muted" style="margin-top:24px"><span data-i18n="help"></span> <a href="mailto:info@sparkvision.sa">info@sparkvision.sa</a> · <a href="/privacy-policy" data-i18n="privacy"></a></p>
+</main>
+<script>
+const T = {
+  en: {
+    lang: "العربية",
+    title: "Delete your ValueTech account",
+    intro: "Use this page to delete your ValueTech account. Confirm with the phone number and password you use to sign in. Deletion is immediate and cannot be undone.",
+    deletedTitle: "What will be deleted",
+    d1: "Your personal details: phone number, name, username and service cities.",
+    d2: "Your password and all active sign-in sessions. You will no longer be able to log in.",
+    d3: "Your phone number is released, so you can register again later as a new account.",
+    keptTitle: "What will be kept",
+    k1: "Projects, folders, assets, photos, videos and inspection records you created for a company. These belong to the company and stay available to it.",
+    k2: "Those records will no longer show your name; they will appear as created by \"Deleted user\".",
+    phone: "Phone number",
+    password: "Password",
+    confirm: "I understand my account will be permanently deleted and this cannot be undone.",
+    submit: "Delete my account",
+    working: "Deleting…",
+    done: "Your account has been deleted.",
+    failed: "Could not delete the account. Please try again.",
+    help: "Forgot your password or need help? Contact",
+    privacy: "Privacy Policy"
+  },
+  ar: {
+    lang: "English",
+    title: "حذف حسابك في ValueTech",
+    intro: "استخدم هذه الصفحة لحذف حسابك في ValueTech. أكّد باستخدام رقم الجوال وكلمة المرور التي تسجّل الدخول بها. يتم الحذف فورًا ولا يمكن التراجع عنه.",
+    deletedTitle: "ما الذي سيتم حذفه",
+    d1: "بياناتك الشخصية: رقم الجوال والاسم واسم المستخدم ومدن الخدمة.",
+    d2: "كلمة المرور وجميع جلسات تسجيل الدخول النشطة، ولن تتمكن من تسجيل الدخول مرة أخرى.",
+    d3: "يتم تحرير رقم جوالك، ويمكنك التسجيل لاحقًا بحساب جديد.",
+    keptTitle: "ما الذي سيتم الاحتفاظ به",
+    k1: "المشاريع والمجلدات والأصول والصور ومقاطع الفيديو وسجلات الفحص التي أنشأتها لصالح شركة، فهي ملك للشركة وتبقى متاحة لها.",
+    k2: "لن يظهر اسمك في هذه السجلات، وستظهر على أنها من إنشاء \"مستخدم محذوف\".",
+    phone: "رقم الجوال",
+    password: "كلمة المرور",
+    confirm: "أفهم أن حسابي سيُحذف نهائيًا ولا يمكن التراجع عن ذلك.",
+    submit: "حذف حسابي",
+    working: "جارٍ الحذف…",
+    done: "تم حذف حسابك.",
+    failed: "تعذّر حذف الحساب. يرجى المحاولة مرة أخرى.",
+    help: "نسيت كلمة المرور أو تحتاج إلى مساعدة؟ تواصل معنا عبر",
+    privacy: "سياسة الخصوصية"
+  }
+};
+let lang = new URLSearchParams(location.search).get("lang") === "ar" ||
+  (!new URLSearchParams(location.search).get("lang") && (navigator.language || "").startsWith("ar")) ? "ar" : "en";
+const $ = (id) => document.getElementById(id);
+function render() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = T[lang][el.dataset.i18n]; });
+  $("langBtn").textContent = T[lang].lang;
+}
+$("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; render(); };
+$("confirm").onchange = () => { $("submit").disabled = !$("confirm").checked; };
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = $("msg"), btn = $("submit");
+  msg.className = "msg";
+  btn.disabled = true; btn.textContent = T[lang].working;
+  try {
+    const res = await fetch("/api/v1/auth/delete-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: $("phone").value, password: $("password").value })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || data.error || T[lang].failed);
+    $("form").querySelectorAll("input,button").forEach((el) => { el.disabled = true; });
+    msg.className = "msg ok"; msg.textContent = T[lang].done;
+    btn.textContent = T[lang].submit;
+    return;
+  } catch (err) {
+    msg.className = "msg err"; msg.textContent = err.message || T[lang].failed;
+  }
+  btn.textContent = T[lang].submit;
+  btn.disabled = !$("confirm").checked;
+};
+render();
+</script>
+</body>
+</html>
