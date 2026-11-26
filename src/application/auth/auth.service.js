@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import { userRepository } from "../../infrastructure/repositories/user.repo.js";
 
 import { tokenService } from "./token.service.js";
@@ -284,11 +285,41 @@ async resetPassword({ resetToken, password }) {
   async me(userId) {
     const user = await userRepository.findById(userId);
     if (!user) throw new AppError("User not found", 404);
+    if (user.isDeleted) throw new AppError("Account has been deleted", 401);
     return formatUser(user);
   },
 
   async logout(userId) {
     await userRepository.deleteAllRefreshTokens(userId);
+  },
+
+  // Public account deletion (no login needed). Verifies phone + password,
+  // then removes the user's personal data and access. Company data
+  // (projects, folders, assets, media, transactions) is NOT deleted.
+  async deleteAccount({ phone, password }) {
+    const normalizedPhone = normalizeSaudiPhone(phone);
+
+    if (!password) throw new AppError("Password is required", 400);
+
+    const user = await userRepository.findByPhone(normalizedPhone);
+    if (!user) throw new AppError("Invalid phone number or password", 401);
+
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) throw new AppError("Invalid phone number or password", 401);
+
+    // Random, unknown password so the account can never be signed into again.
+    const unusableHash = await bcrypt.hash(
+      crypto.randomBytes(32).toString("hex"),
+      12
+    );
+
+    await userRepository.anonymizeUser(user.id, unusableHash);
+    await userRepository.deleteAllRefreshTokens(user.id);
+
+    return {
+      success: true,
+      message: "Your account has been deleted",
+    };
   },
 };
 
