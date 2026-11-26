@@ -59,6 +59,11 @@ export const verifyPasswordResetOtpSchema = z.object({
     .regex(/^\d{4}$/, "OTP must be 4 digits"),
 });
 
+export const deleteAccountSchema = z.object({
+  phone: z.string().trim().min(1, "Phone number is required"),
+  password: z.string().min(1, "Password is required"),
+});
+
 export const resetPasswordSchema = z.object({
   resetToken: z.string().min(1, "Reset token is required"),
 
