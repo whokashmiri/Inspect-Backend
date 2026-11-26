@@ -70,6 +70,11 @@ async resetPassword(req, res) {
     res.json(user);
   },
 
+  async deleteAccount(req, res) {
+    const result = await authService.deleteAccount(req.body);
+    res.json(result);
+  },
+
   async logout(req, res) {
     console.log("logout/post");
 
