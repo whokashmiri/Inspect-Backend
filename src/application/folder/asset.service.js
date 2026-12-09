@@ -192,6 +192,12 @@ function sanitizeImagesPartial(images) {
       : [];
   }
 
+  if ("quick" in images) {
+    result.quick = Array.isArray(images.quick)
+      ? images.quick.map(sanitizeSingleImage).filter(Boolean)
+      : [];
+  }
+
   return result;
 }
 
@@ -207,6 +213,7 @@ function buildFullImages(images) {
     odometer: partial.odometer ?? null,
     brand: partial.brand ?? null,
     other: partial.other ?? [],
+    quick: partial.quick ?? [],
   };
 }
 
@@ -226,6 +233,13 @@ function mergeImages(existingImages = {}, incomingImages) {
     next.other = mergeMediaWithoutDuplicates(
       existingImages.other || [],
       partial.other
+    );
+  }
+
+  if ("quick" in partial) {
+    next.quick = mergeMediaWithoutDuplicates(
+      existingImages.quick || [],
+      partial.quick
     );
   }
 
@@ -306,6 +320,7 @@ return { folder };
   name,
   condition,
   assetType,
+  inspectionType,
   categoryId,
   category,
   typeId,
@@ -444,6 +459,7 @@ employer:
   asset_description: assetDescription,
   condition: normalizedCondition,
   assetType: normalizedAssetType,
+  inspectionType: inspectionType === "quick" ? "quick" : "detailed",
 
     categoryId: normalizedCategoryId,
   category: normalizedCategory,
@@ -634,6 +650,7 @@ async updateAsset({
   nameId,
 
   assetType,
+  inspectionType,
   normalizedData,
   newAssetLocation,
   quantity,
@@ -842,6 +859,13 @@ const nextEmployer =
           : normalizedCondition,
 
       assetType: nextAssetType,
+
+      inspectionType:
+        inspectionType === undefined
+          ? existingAsset.inspectionType ?? "detailed"
+          : inspectionType === "quick"
+            ? "quick"
+            : "detailed",
 
       categoryId: nextCategoryId,
       category: nextCategory,
