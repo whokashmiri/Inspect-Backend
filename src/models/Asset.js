@@ -111,6 +111,12 @@ const assetImagesSchema = new mongoose.Schema(
       type: [assetImageSchema],
       default: [],
     },
+
+    // Quick Inspection photos (no fixed slot)
+    quick: {
+      type: [assetImageSchema],
+      default: [],
+    },
   },
   {
     _id: false,
@@ -226,6 +232,14 @@ employer: {
   trim: true,
   index: true,
 },
+
+      inspectionType: {
+        type: String,
+        enum: ["quick", "detailed"],
+        default: "detailed",
+        lowercase: true,
+        trim: true,
+      },
 
       assetType: {
         type: String,
