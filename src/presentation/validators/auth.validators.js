@@ -117,6 +117,7 @@ const assetImagesObjectSchema = z.object({
   odometer: uploadedImageSchema.optional().nullable(),
   brand: uploadedImageSchema.optional().nullable(),
   other: z.array(uploadedImageSchema).optional(),
+  quick: z.array(uploadedImageSchema).optional(),
 });
 
 
@@ -132,6 +133,7 @@ const emptyImagesDefault = {
   odometer: null,
   brand: null,
   other: [],
+  quick: [],
 };
 
 const uploadedVoiceNoteSchema = z.object({
@@ -257,6 +259,14 @@ condition: z.preprocess(
     z.enum(["vehicle", "other"]).optional()
   ),
 
+  inspectionType: z.preprocess(
+    (value) =>
+      value === "" || value === null || value === undefined
+        ? undefined
+        : String(value).trim().toLowerCase(),
+    z.enum(["quick", "detailed"]).optional()
+  ),
+
 
   quantity: z.preprocess(
     numberPreprocess,
@@ -347,6 +357,14 @@ newAssetLocation: z.preprocess(
   assetType: z.preprocess(
     assetTypePreprocess,
     z.enum(["vehicle", "other"]).optional()
+  ),
+
+  inspectionType: z.preprocess(
+    (value) =>
+      value === "" || value === null || value === undefined
+        ? undefined
+        : String(value).trim().toLowerCase(),
+    z.enum(["quick", "detailed"]).optional()
   ),
 
 

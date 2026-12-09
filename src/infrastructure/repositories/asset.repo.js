@@ -80,6 +80,7 @@ const mapImages = (images = {}) => ({
   odometer: images?.odometer ? mapImage(images.odometer) : null,
   brand: images?.brand ? mapImage(images.brand) : null,
   other: Array.isArray(images?.other) ? images.other.map(mapImage) : [],
+  quick: Array.isArray(images?.quick) ? images.quick.map(mapImage) : [],
 });
 
 const mapVoiceNote = (note) => ({
@@ -109,6 +110,8 @@ nameId: doc.nameId ?? null,
   condition: doc.condition ?? null,
 
   assetType: doc.assetType ?? "other",
+
+  inspectionType: doc.inspectionType ?? "detailed",
 
   normalizedData: cleanNormalizedData(doc.normalizedData ?? {}),
 newAssetLocation: doc.newAssetLocation ?? null,
@@ -265,6 +268,9 @@ const normalizeImagesForDb = (images = {}) => ({
   other: Array.isArray(images.other)
     ? images.other.map(normalizeImageForDb).filter(Boolean)
     : [],
+  quick: Array.isArray(images.quick)
+    ? images.quick.map(normalizeImageForDb).filter(Boolean)
+    : [],
 });
 
 async function getNextValTechId() {
@@ -325,6 +331,7 @@ async create({
   type,
   nameId,
   assetType,
+  inspectionType,
   normalizedData,
   newAssetLocation,
   quantity,
@@ -381,6 +388,7 @@ const valTechId = await getNextValTechId();
      
       condition: normalizeCondition(condition) ?? "Good",
       assetType: assetType || "other",
+      inspectionType: inspectionType === "quick" ? "quick" : "detailed",
       brand: brand ?? null,
       model: model ?? null,
       code: code ?? null,

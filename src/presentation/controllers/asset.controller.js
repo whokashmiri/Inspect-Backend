@@ -23,6 +23,13 @@ const normalizeAssetType = (value, fallback = undefined) => {
   return normalized === "vehicle" ? "vehicle" : "other";
 };
 
+const normalizeInspectionType = (value, fallback = undefined) => {
+  if (value === undefined || value === null || value === "") return fallback;
+
+  const normalized = String(value).trim().toLowerCase();
+  return normalized === "quick" ? "quick" : "detailed";
+};
+
 const normalizeNullableText = (value, fallback = undefined) => {
   if (value === undefined) return fallback;
   if (value === null) return null;
@@ -151,6 +158,7 @@ const normalizeImages = (value, fallback = undefined) => {
       odometer: null,
       brand: null,
       other: normalizeImageArray(value),
+      quick: [],
     };
   }
 
@@ -162,6 +170,7 @@ const normalizeImages = (value, fallback = undefined) => {
       odometer: null,
       brand: null,
       other: [],
+      quick: [],
     };
   }
 
@@ -172,6 +181,7 @@ const normalizeImages = (value, fallback = undefined) => {
     odometer: normalizeSingleImage(value.odometer),
     brand: normalizeSingleImage(value.brand),
     other: normalizeImageArray(value.other),
+    quick: normalizeImageArray(value.quick),
   };
 };
 
@@ -227,6 +237,11 @@ const normalizeImagesPartial = (
   if ("other" in value) {
     result.other =
       normalizeImageArray(value.other);
+  }
+
+  if ("quick" in value) {
+    result.quick =
+      normalizeImageArray(value.quick);
   }
 
   return result;
@@ -297,6 +312,8 @@ newAssetLocation:
 
   assetType: normalizeAssetType(req.body.assetType, "other"),
 
+  inspectionType: normalizeInspectionType(req.body.inspectionType, "detailed"),
+
 
 
   quantity: parseQuantity(
@@ -323,6 +340,7 @@ newAssetLocation:
     odometer: null,
     brand: null,
     other: [],
+    quick: [],
   }),
 
   voiceNotes:
@@ -416,6 +434,8 @@ newAssetLocation:
     req.body.assetType === undefined
       ? undefined
       : normalizeAssetType(req.body.assetType),
+
+  inspectionType: normalizeInspectionType(req.body.inspectionType, undefined),
 
   
 
