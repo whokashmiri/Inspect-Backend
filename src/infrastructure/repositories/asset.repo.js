@@ -849,6 +849,7 @@ async advancedSearchContents({
   projectId,
   filters = [],
   search,
+  searchBy,
   filter,
   page = 1,
   limit = 15,
@@ -889,9 +890,11 @@ async advancedSearchContents({
 
   const matchesSearch =
     !cleanSearch ||
-    advancedValueMatches(asset.code, cleanSearch) ||
-    advancedValueMatches(asset.name, cleanSearch) ||
-    advancedValueMatches(cleanRawData(asset.rawData), cleanSearch);
+    (searchBy === "val_tech_id"
+      ? advancedValueMatches(asset.val_tech_id, cleanSearch)
+      : advancedValueMatches(asset.code, cleanSearch) ||
+        advancedValueMatches(asset.name, cleanSearch) ||
+        advancedValueMatches(cleanRawData(asset.rawData), cleanSearch));
 
   return matchesSelectedFilters && matchesSearch;
 });

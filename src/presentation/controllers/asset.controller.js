@@ -556,6 +556,7 @@ async advancedSearchContents(req, res) {
     projectId: req.params.projectId,
     filters,
     search: req.query.search?.trim() || "",
+    searchBy: req.query.searchBy,
     filter: req.query.filter || "all",
     page: Number(req.query.page || 1),
     limit: Number(req.query.limit || 15),
