@@ -71,14 +71,10 @@ const mapTransaction = (doc) => {
     branch: doc.branch,
     templateId: doc.templateId,
 
-    
-
     companyId: doc.companyId?.toString?.() || doc.companyId,
     createdByUserId: doc.createdByUserId?.toString?.() || doc.createdByUserId,
 
     assignedInspectorIds: doc.assignedInspectorIds || [],
-
-
 
     isCompleted: doc.isCompleted ?? false,
     isOpened: doc.isOpened ?? false,
@@ -121,220 +117,207 @@ export const transactionRepository = {
     return mapTransaction(transaction);
   },
 
-
   async findAccessiblePaginated(
-  { companyId, userId, page = 1, limit = 10 },
-  options = {}
-) {
-  const safePage = Math.max(Number(page) || 1, 1);
-  const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 50);
-  const skip = (safePage - 1) * safeLimit;
+    { companyId, userId, page = 1, limit = 10 },
+    options = {},
+  ) {
+    const safePage = Math.max(Number(page) || 1, 1);
+    const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 50);
+    const skip = (safePage - 1) * safeLimit;
 
-  const query = buildAccessibleQuery({ companyId, userId });
+    const query = buildAccessibleQuery({ companyId, userId });
 
-  const transactionsQuery = Transaction.find(query)
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(safeLimit);
+    const transactionsQuery = Transaction.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(safeLimit);
 
-  const countQuery = Transaction.countDocuments(query);
+    const countQuery = Transaction.countDocuments(query);
 
-  if (options.session) {
-    transactionsQuery.session(options.session);
-    countQuery.session(options.session);
-  }
+    if (options.session) {
+      transactionsQuery.session(options.session);
+      countQuery.session(options.session);
+    }
 
-  const [transactions, total] = await Promise.all([
-    transactionsQuery.lean(),
-    countQuery,
-  ]);
+    const [transactions, total] = await Promise.all([
+      transactionsQuery.lean(),
+      countQuery,
+    ]);
 
-  return {
-    transactions: transactions.map(mapTransaction),
-    total,
-  };
-},
+    return {
+      transactions: transactions.map(mapTransaction),
+      total,
+    };
+  },
 
-async findAccessibleById(
-  { transactionId, companyId, userId },
-  options = {}
-) {
-  if (!transactionId) return null;
+  async findAccessibleById({ transactionId, companyId, userId }, options = {}) {
+    if (!transactionId) return null;
 
-  const accessQuery = buildAccessibleQuery({ companyId, userId });
+    const accessQuery = buildAccessibleQuery({ companyId, userId });
 
-  const query = Transaction.findOne({
-    _id: toObjectId(transactionId),
-    ...accessQuery,
-  });
+    const query = Transaction.findOne({
+      _id: toObjectId(transactionId),
+      ...accessQuery,
+    });
 
-  if (options.session) query.session(options.session);
+    if (options.session) query.session(options.session);
 
-  const transaction = await query.lean();
+    const transaction = await query.lean();
 
-  return mapTransaction(transaction);
-},
+    return mapTransaction(transaction);
+  },
 
-async searchAccessibleByAssignmentNumber(
-  { companyId, userId, assignmentNumber, page = 1, limit = 10 },
-  options = {}
-) {
-  const safePage = Math.max(Number(page) || 1, 1);
-  const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 50);
-  const skip = (safePage - 1) * safeLimit;
-  const searchText = String(assignmentNumber || "").trim();
+  async searchAccessibleByAssignmentNumber(
+    { companyId, userId, assignmentNumber, page = 1, limit = 10 },
+    options = {},
+  ) {
+    const safePage = Math.max(Number(page) || 1, 1);
+    const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 50);
+    const skip = (safePage - 1) * safeLimit;
+    const searchText = String(assignmentNumber || "").trim();
 
-  const accessQuery = buildAccessibleQuery({ companyId, userId });
+    const accessQuery = buildAccessibleQuery({ companyId, userId });
 
-  const query = {
-    $and: [
-      accessQuery,
-      {
-        assignmentNumber: {
-          $regex: searchText,
-          $options: "i",
+    const query = {
+      $and: [
+        accessQuery,
+        {
+          assignmentNumber: {
+            $regex: searchText,
+            $options: "i",
+          },
         },
-      },
-    ],
-  };
-
-  const transactionsQuery = Transaction.find(query)
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(safeLimit);
-
-  const countQuery = Transaction.countDocuments(query);
-
-  if (options.session) {
-    transactionsQuery.session(options.session);
-    countQuery.session(options.session);
-  }
-
-  const [transactions, total] = await Promise.all([
-    transactionsQuery.lean(),
-    countQuery,
-  ]);
-
-  return {
-    transactions: transactions.map(mapTransaction),
-    total,
-  };
-},
-
- async findByIdAndCompanyId({ transactionId, companyId }, options = {}) {
-  if (!transactionId || !companyId) return null;
-
-  const query = Transaction.findOne({
-    _id: toObjectId(transactionId),
-    $expr: {
-      $eq: [
-        { $toString: "$companyId" },
-        companyId.toString(),
       ],
-    },
-  });
+    };
 
-  if (options.session) query.session(options.session);
+    const transactionsQuery = Transaction.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(safeLimit);
 
-  const transaction = await query.lean();
+    const countQuery = Transaction.countDocuments(query);
 
-  return mapTransaction(transaction);
-},
+    if (options.session) {
+      transactionsQuery.session(options.session);
+      countQuery.session(options.session);
+    }
 
-async findByCompanyIdPaginated(
-  { companyId, page = 1, limit = 10 },
-  options = {}
-) {
-  const safePage = Math.max(Number(page) || 1, 1);
-  const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 50);
-  const skip = (safePage - 1) * safeLimit;
+    const [transactions, total] = await Promise.all([
+      transactionsQuery.lean(),
+      countQuery,
+    ]);
 
-  const companyIdString = companyId.toString();
+    return {
+      transactions: transactions.map(mapTransaction),
+      total,
+    };
+  },
 
-  const query = {
-    $expr: {
-      $eq: [
-        { $toString: "$companyId" },
-        companyIdString,
+  async findByIdAndCompanyId({ transactionId, companyId }, options = {}) {
+    if (!transactionId || !companyId) return null;
+
+    const query = Transaction.findOne({
+      _id: toObjectId(transactionId),
+      $expr: {
+        $eq: [{ $toString: "$companyId" }, companyId.toString()],
+      },
+    });
+
+    if (options.session) query.session(options.session);
+
+    const transaction = await query.lean();
+
+    return mapTransaction(transaction);
+  },
+
+  async findByCompanyIdPaginated(
+    { companyId, page = 1, limit = 10 },
+    options = {},
+  ) {
+    const safePage = Math.max(Number(page) || 1, 1);
+    const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 50);
+    const skip = (safePage - 1) * safeLimit;
+
+    const companyIdString = companyId.toString();
+
+    const query = {
+      $expr: {
+        $eq: [{ $toString: "$companyId" }, companyIdString],
+      },
+    };
+
+    const transactionsQuery = Transaction.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(safeLimit);
+
+    const countQuery = Transaction.countDocuments(query);
+
+    if (options.session) {
+      transactionsQuery.session(options.session);
+      countQuery.session(options.session);
+    }
+
+    const [transactions, total] = await Promise.all([
+      transactionsQuery.lean(),
+      countQuery,
+    ]);
+
+    return {
+      transactions: transactions.map(mapTransaction),
+      total,
+    };
+  },
+
+  async searchByAssignmentNumberAndCompanyId(
+    { companyId, assignmentNumber, page = 1, limit = 10 },
+    options = {},
+  ) {
+    const safePage = Math.max(Number(page) || 1, 1);
+    const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 50);
+    const skip = (safePage - 1) * safeLimit;
+
+    const companyIdString = companyId.toString();
+    const searchText = String(assignmentNumber || "").trim();
+
+    const query = {
+      $and: [
+        {
+          $expr: {
+            $eq: [{ $toString: "$companyId" }, companyIdString],
+          },
+        },
+        {
+          assignmentNumber: {
+            $regex: searchText,
+            $options: "i",
+          },
+        },
       ],
-    },
-  };
+    };
 
+    const transactionsQuery = Transaction.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(safeLimit);
 
-  const transactionsQuery = Transaction.find(query)
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(safeLimit);
+    const countQuery = Transaction.countDocuments(query);
 
-  const countQuery = Transaction.countDocuments(query);
+    if (options.session) {
+      transactionsQuery.session(options.session);
+      countQuery.session(options.session);
+    }
 
-  if (options.session) {
-    transactionsQuery.session(options.session);
-    countQuery.session(options.session);
-  }
+    const [transactions, total] = await Promise.all([
+      transactionsQuery.lean(),
+      countQuery,
+    ]);
 
-  const [transactions, total] = await Promise.all([
-    transactionsQuery.lean(),
-    countQuery,
-  ]);
-
-
-
-  return {
-    transactions: transactions.map(mapTransaction),
-    total,
-  };
-},
-
-async searchByAssignmentNumberAndCompanyId(
-  { companyId, assignmentNumber, page = 1, limit = 10 },
-  options = {}
-) {
-  const safePage = Math.max(Number(page) || 1, 1);
-  const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 50);
-  const skip = (safePage - 1) * safeLimit;
-
-  const companyIdString = companyId.toString();
-  const searchText = String(assignmentNumber || "").trim();
-
-  const query = {
-    $and: [
-      {
-        $expr: {
-          $eq: [{ $toString: "$companyId" }, companyIdString],
-        },
-      },
-      {
-        assignmentNumber: {
-          $regex: searchText,
-          $options: "i",
-        },
-      },
-    ],
-  };
-
-  const transactionsQuery = Transaction.find(query)
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(safeLimit);
-
-  const countQuery = Transaction.countDocuments(query);
-
-  if (options.session) {
-    transactionsQuery.session(options.session);
-    countQuery.session(options.session);
-  }
-
-  const [transactions, total] = await Promise.all([
-    transactionsQuery.lean(),
-    countQuery,
-  ]);
-
-  return {
-    transactions: transactions.map(mapTransaction),
-    total,
-  };
-},
+    return {
+      transactions: transactions.map(mapTransaction),
+      total,
+    };
+  },
 
   async markAsOpened(id, options = {}) {
     if (!id) return null;
@@ -346,7 +329,7 @@ async searchByAssignmentNumberAndCompanyId(
           isOpened: true,
         },
       },
-      { new: true }
+      { new: true },
     );
 
     if (options.session) query.session(options.session);
@@ -385,8 +368,8 @@ async searchByAssignmentNumberAndCompanyId(
     }
 
     if (payload.inspectionNotes !== undefined) {
-  update["evalData.inspectionNotes"] = payload.inspectionNotes;
-}
+      update["evalData.inspectionNotes"] = payload.inspectionNotes;
+    }
 
     update.isCompleted = payload.isCompleted ?? true;
     update.lastSyncedAt = payload.lastSyncedAt ?? new Date();
@@ -394,7 +377,7 @@ async searchByAssignmentNumberAndCompanyId(
     const query = Transaction.findByIdAndUpdate(
       toObjectId(id),
       { $set: update },
-      { new: true }
+      { new: true },
     );
 
     if (options.session) query.session(options.session);
@@ -412,7 +395,7 @@ async searchByAssignmentNumberAndCompanyId(
           imagesCount: count,
         },
       },
-      { new: true }
+      { new: true },
     );
 
     if (options.session) query.session(options.session);
@@ -430,7 +413,7 @@ async searchByAssignmentNumberAndCompanyId(
           attachmentsCount: count,
         },
       },
-      { new: true }
+      { new: true },
     );
 
     if (options.session) query.session(options.session);

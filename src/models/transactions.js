@@ -79,7 +79,7 @@ const transactionSchema = new mongoose.Schema(
   {
     timestamps: true,
     collection: "transactions",
-  }
+  },
 );
 
 transactionSchema.index({ companyId: 1, updatedAt: -1 });

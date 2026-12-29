@@ -1,4 +1,3 @@
-
 // models/Folder.js
 import mongoose from "mongoose";
 
@@ -21,7 +20,7 @@ const folderSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { timestamps: { createdAt: "createdAt", updatedAt: false } }
+  { timestamps: { createdAt: "createdAt", updatedAt: false } },
 );
 
 export const Folder =

@@ -1,4 +1,3 @@
-
 // src/infrastructure/repositories/project.repo.js
 
 import mongoose from "mongoose";
@@ -16,25 +15,19 @@ const mapInspectorFile = (file) => {
     uploadedBy: toId(file.uploadedBy),
     createdAt: file.createdAt,
 
-    storage:
-      file.storage ||
-      (file.publicId ? "cloudinary" : "digitalocean"),
+    storage: file.storage || (file.publicId ? "cloudinary" : "digitalocean"),
 
     spacesKey: file.spacesKey ?? null,
     publicId: file.publicId ?? null,
 
     mimeType: file.mimeType ?? "",
     sizeBytes: Number(file.sizeBytes || 0),
-    duration:
-      typeof file.duration === "number"
-        ? file.duration
-        : null,
+    duration: typeof file.duration === "number" ? file.duration : null,
     thumbnailUrl: file.thumbnailUrl ?? null,
 
     locationIds: file.locationIds || [],
   };
 };
-
 
 const mapInspectionAssignment = (assignment) => {
   if (!assignment) return null;
@@ -105,7 +98,7 @@ const mapProject = (doc, stats = emptyStats) => {
       ...location,
       notes: location.notes || "",
       inspectorFiles: inspectorFiles.filter((file) =>
-        (file.locationIds || []).map(String).includes(locationId)
+        (file.locationIds || []).map(String).includes(locationId),
       ),
     };
   });
@@ -128,23 +121,20 @@ const mapProject = (doc, stats = emptyStats) => {
     isFavorite: doc.isFavorite ?? false,
 
     inspectionLocation:
-      doc.inspectionLocation ||
-      doc.reportData?.inspectionLocation || "",
+      doc.inspectionLocation || doc.reportData?.inspectionLocation || "",
 
     inspectionMapUrl:
-      doc.inspectionMapUrl ||
-      doc.reportData?.inspectionMapUrl || "",
+      doc.inspectionMapUrl || doc.reportData?.inspectionMapUrl || "",
 
     inspectionDate:
-      doc.inspectionDate ??
-      doc.reportData?.inspectionDate ?? null,
+      doc.inspectionDate ?? doc.reportData?.inspectionDate ?? null,
 
     locations,
 
     inspectorFiles,
 
     inspectionAssignments: (doc.inspectionAssignments || []).map(
-      mapInspectionAssignment
+      mapInspectionAssignment,
     ),
 
     companyId: toId(doc.companyId),
@@ -186,45 +176,42 @@ async function getStatsMap(projectIds) {
             $cond: [{ $eq: ["$isDone", true] }, 0, 1],
           },
         },
-         assetsWithNotes: {
-  $sum: {
-    $cond: [
-      {
-        $and: [
-          { $eq: ["$hasNotes", true] },
-          { $ne: ["$notes", null] },
-          { $ne: ["$notes", ""] },
-        ],
-      },
-      1,
-      0,
-    ],
-  },
-},
-
-      assetsWithoutNotes: {
-        $sum: {
-          $cond: [{ $eq: ["$hasNotes", true] }, 0, 1],
+        assetsWithNotes: {
+          $sum: {
+            $cond: [
+              {
+                $and: [
+                  { $eq: ["$hasNotes", true] },
+                  { $ne: ["$notes", null] },
+                  { $ne: ["$notes", ""] },
+                ],
+              },
+              1,
+              0,
+            ],
+          },
         },
-      },
 
-           presentAssets: {
-  $sum: {
-    $cond: [{ $eq: ["$isPresent", true] }, 1, 0],
-  },
-},
+        assetsWithoutNotes: {
+          $sum: {
+            $cond: [{ $eq: ["$hasNotes", true] }, 0, 1],
+          },
+        },
 
-notPresentAssets: {
-  $sum: {
-    $cond: [{ $eq: ["$isPresent", false] }, 1, 0],
-  },
-},
+        presentAssets: {
+          $sum: {
+            $cond: [{ $eq: ["$isPresent", true] }, 1, 0],
+          },
+        },
+
+        notPresentAssets: {
+          $sum: {
+            $cond: [{ $eq: ["$isPresent", false] }, 1, 0],
+          },
+        },
       },
     },
   ]);
-
-
-  
 
   return result.reduce((acc, item) => {
     acc[item._id.toString()] = {
@@ -241,161 +228,152 @@ notPresentAssets: {
   }, {});
 }
 
-
 const escapeSearchRegex = (value) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-
 export const projectRepository = {
+  async findRawById(id) {
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
 
+    return Project.findById(id).lean();
+  },
 
-async findRawById(id) {
-  if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
+  async touchSyncById(id) {
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
 
-  return Project.findById(id).lean();
-},
-
-async touchSyncById(id) {
-  if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
-
-  return Project.findByIdAndUpdate(
-    id,
-    {
-      $inc: { syncVersion: 1 },
-      $currentDate: {
-        updatedAt: true,
-        lastSyncedChangeAt: true,
+    return Project.findByIdAndUpdate(
+      id,
+      {
+        $inc: { syncVersion: 1 },
+        $currentDate: {
+          updatedAt: true,
+          lastSyncedChangeAt: true,
+        },
       },
-    },
-    {
-      new: true,
-      select: "_id syncVersion updatedAt lastSyncedChangeAt",
-    }
-  ).lean();
-},
+      {
+        new: true,
+        select: "_id syncVersion updatedAt lastSyncedChangeAt",
+      },
+    ).lean();
+  },
 
+  async findByInspectorUserIdAndCompanyId(userId, companyId) {
+    if (!userId || !companyId) return [];
 
-async findByInspectorUserIdAndCompanyId(userId, companyId) {
-  if (!userId || !companyId) return [];
+    const query = Project.find({
+      companyId,
+      "inspectionAssignments.inspectorUserId": String(userId),
+    }).sort({ updatedAt: -1 });
 
-  const query = Project.find({
-    companyId,
-    "inspectionAssignments.inspectorUserId": String(userId),
-  }).sort({ updatedAt: -1 });
+    const projects = await populateProjectQuery(query).lean();
 
-  const projects = await populateProjectQuery(query).lean();
+    const ids = projects.map((project) => project._id.toString());
+    const statsMap = await getStatsMap(ids);
 
-  const ids = projects.map((project) => project._id.toString());
-  const statsMap = await getStatsMap(ids);
+    return projects.map((project) =>
+      mapProject(project, statsMap[project._id.toString()] ?? emptyStats),
+    );
+  },
 
-  return projects.map((project) =>
-    mapProject(project, statsMap[project._id.toString()] ?? emptyStats)
-  );
-},
+  async findInspectorFilesByProjectId(projectId) {
+    if (!projectId || !mongoose.Types.ObjectId.isValid(projectId)) return null;
 
-async findInspectorFilesByProjectId(projectId) {
-  if (!projectId || !mongoose.Types.ObjectId.isValid(projectId)) return null;
+    const project = await Project.findById(projectId)
+      .select("inspectorFiles locations companyId userId name")
+      .lean();
 
-  const project = await Project.findById(projectId)
-    .select("inspectorFiles locations companyId userId name")
-    .lean();
+    if (!project) return null;
 
-  if (!project) return null;
+    return {
+      projectId: project._id.toString(),
+      companyId: toId(project.companyId),
+      userId: toId(project.userId),
+      projectName: project.name,
+      inspectorFiles: (project.inspectorFiles || []).map(mapInspectorFile),
+    };
+  },
 
-  return {
-    projectId: project._id.toString(),
-    companyId: toId(project.companyId),
-    userId: toId(project.userId),
-    projectName: project.name,
-    inspectorFiles: (project.inspectorFiles || []).map(mapInspectorFile),
-  };
-},
+  async findByInspectorUserId(userId) {
+    if (!userId) return [];
 
+    const query = Project.find({
+      "inspectionAssignments.inspectorUserId": String(userId),
+    }).sort({ updatedAt: -1 });
 
-async findByInspectorUserId(userId) {
-  if (!userId) return [];
+    const projects = await populateProjectQuery(query).lean();
 
-  const query = Project.find({
-    "inspectionAssignments.inspectorUserId": String(userId),
-  }).sort({ updatedAt: -1 });
+    const ids = projects.map((project) => project._id.toString());
+    const statsMap = await getStatsMap(ids);
 
-  const projects = await populateProjectQuery(query).lean();
+    return projects.map((project) =>
+      mapProject(project, statsMap[project._id.toString()] ?? emptyStats),
+    );
+  },
 
-  const ids = projects.map((project) => project._id.toString());
-  const statsMap = await getStatsMap(ids);
+  async findInspectorFileById(projectId, fileId) {
+    if (!projectId || !mongoose.Types.ObjectId.isValid(projectId)) return null;
 
-  return projects.map((project) =>
-    mapProject(project, statsMap[project._id.toString()] ?? emptyStats)
-  );
-},
+    const project = await Project.findById(projectId)
+      .select("inspectorFiles locations companyId userId name")
+      .lean();
 
-async findInspectorFileById(projectId, fileId) {
-  if (!projectId || !mongoose.Types.ObjectId.isValid(projectId)) return null;
+    if (!project) return null;
 
-  const project = await Project.findById(projectId)
-    .select("inspectorFiles locations companyId userId name")
-    .lean();
+    const file = (project.inspectorFiles || []).find(
+      (item) => String(item.id) === String(fileId),
+    );
 
-  if (!project) return null;
+    if (!file) return null;
 
-  const file = (project.inspectorFiles || []).find(
-    (item) => String(item.id) === String(fileId)
-  );
+    return {
+      projectId: project._id.toString(),
+      companyId: toId(project.companyId),
+      userId: toId(project.userId),
+      projectName: project.name,
+      file: mapInspectorFile(file),
+    };
+  },
 
-  if (!file) return null;
-
-  return {
-    projectId: project._id.toString(),
-    companyId: toId(project.companyId),
-    userId: toId(project.userId),
-    projectName: project.name,
-    file: mapInspectorFile(file),
-  };
-},
-
-
- async create({
-  name,
-  companyId,
-  userId,
-  workflowStatus = "new",
-  isFavorite = false,
-  reportType = "simple",
-  reportData = {},
-
-
-   inspectionLocation = "",
-  inspectionMapUrl = "",
-  inspectionDate = null,
-   locations = [],
- 
-  inspectorFiles = [],
-}) {
-  const project = new Project({
+  async create({
     name,
     companyId,
     userId,
-    workflowStatus,
-    reportType,
-    isFavorite,
-    reportData,
+    workflowStatus = "new",
+    isFavorite = false,
+    reportType = "simple",
+    reportData = {},
 
- inspectionLocation,
-    inspectionMapUrl,
-    inspectionDate,
+    inspectionLocation = "",
+    inspectionMapUrl = "",
+    inspectionDate = null,
+    locations = [],
 
+    inspectorFiles = [],
+  }) {
+    const project = new Project({
+      name,
+      companyId,
+      userId,
+      workflowStatus,
+      reportType,
+      isFavorite,
+      reportData,
 
-     locations,
-    
-    inspectorFiles,
-  });
+      inspectionLocation,
+      inspectionMapUrl,
+      inspectionDate,
 
-  await project.save();
-  await project.populate("companyId", "name");
-  await project.populate("userId", "username role");
+      locations,
 
-  return mapProject(project.toObject(), emptyStats);
-},
+      inspectorFiles,
+    });
+
+    await project.save();
+    await project.populate("companyId", "name");
+    await project.populate("userId", "username role");
+
+    return mapProject(project.toObject(), emptyStats);
+  },
 
   async findByCompanyId(companyId) {
     const query = Project.find({ companyId }).sort({ updatedAt: -1 });
@@ -405,66 +383,54 @@ async findInspectorFileById(projectId, fileId) {
     const statsMap = await getStatsMap(ids);
 
     return projects.map((project) =>
-      mapProject(project, statsMap[project._id.toString()] ?? emptyStats)
+      mapProject(project, statsMap[project._id.toString()] ?? emptyStats),
     );
   },
 
-
   async addInspectorFile(projectId, file) {
-  if (
-    !projectId ||
-    !mongoose.Types.ObjectId.isValid(projectId)
-  ) {
-    return null;
-  }
+    if (!projectId || !mongoose.Types.ObjectId.isValid(projectId)) {
+      return null;
+    }
 
-  const project = await populateProjectQuery(
-    Project.findByIdAndUpdate(
-      projectId,
-      {
-        $push: {
-          inspectorFiles: file,
+    const project = await populateProjectQuery(
+      Project.findByIdAndUpdate(
+        projectId,
+        {
+          $push: {
+            inspectorFiles: file,
+          },
         },
-      },
-      {
+        {
+          new: true,
+          runValidators: true,
+        },
+      ),
+    ).lean();
+
+    if (!project) return null;
+
+    const statsMap = await getStatsMap([project._id.toString()]);
+
+    return mapProject(project, statsMap[project._id.toString()] ?? emptyStats);
+  },
+
+  async updateById(id, update) {
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
+
+    const project = await populateProjectQuery(
+      Project.findByIdAndUpdate(id, update, {
         new: true,
         runValidators: true,
-      }
-    )
-  ).lean();
+        timestamps: false,
+      }),
+    ).lean();
 
-  if (!project) return null;
+    if (!project) return null;
 
-  const statsMap = await getStatsMap([
-    project._id.toString(),
-  ]);
+    const statsMap = await getStatsMap([project._id.toString()]);
 
-  return mapProject(
-    project,
-    statsMap[project._id.toString()] ?? emptyStats
-  );
-},
-
-async updateById(id, update) {
-  if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
-
-
-  const project = await populateProjectQuery(
-    Project.findByIdAndUpdate(id, update, {
-      new: true,
-      runValidators: true,
-      timestamps: false,
-    })
-  ).lean();
-
-
-
-  if (!project) return null;
-
-  const statsMap = await getStatsMap([project._id.toString()]);
-
-  return mapProject(project, statsMap[project._id.toString()] ?? emptyStats);
-},
+    return mapProject(project, statsMap[project._id.toString()] ?? emptyStats);
+  },
 
   async findByCompanyIdAndUserId(companyId, userId) {
     const query = Project.find({ companyId, userId }).sort({ updatedAt: -1 });
@@ -474,7 +440,7 @@ async updateById(id, update) {
     const statsMap = await getStatsMap(ids);
 
     return projects.map((project) =>
-      mapProject(project, statsMap[project._id.toString()] ?? emptyStats)
+      mapProject(project, statsMap[project._id.toString()] ?? emptyStats),
     );
   },
 
@@ -498,42 +464,34 @@ async updateById(id, update) {
     return statsMap[projectId] ?? emptyStats;
   },
 
+  async searchByName(companyId, search = "") {
+    if (!companyId || !mongoose.Types.ObjectId.isValid(companyId)) {
+      return [];
+    }
 
-  
-async searchByName(companyId, search = "") {
-  if (!companyId || !mongoose.Types.ObjectId.isValid(companyId)) {
-    return [];
-  }
+    const filter = { companyId };
 
-  const filter = { companyId };
+    const searchTerm = String(search ?? "").trim();
 
-  const searchTerm = String(search ?? "").trim();
+    if (searchTerm) {
+      filter.name = {
+        $regex: escapeSearchRegex(searchTerm),
+        $options: "i",
+      };
+    }
 
-  if (searchTerm) {
-    filter.name = {
-      $regex: escapeSearchRegex(searchTerm),
-      $options: "i",
-    };
-  }
+    const query = Project.find(filter).sort({
+      updatedAt: -1,
+    });
 
-  const query = Project.find(filter).sort({
-    updatedAt: -1,
-  });
+    const projects = await populateProjectQuery(query).lean();
 
-  const projects = await populateProjectQuery(query).lean();
+    const ids = projects.map((project) => project._id.toString());
 
-  const ids = projects.map((project) =>
-    project._id.toString()
-  );
+    const statsMap = await getStatsMap(ids);
 
-  const statsMap = await getStatsMap(ids);
-
-  return projects.map((project) =>
-    mapProject(
-      project,
-      statsMap[project._id.toString()] ?? emptyStats
-    )
-  );
-},
-
+    return projects.map((project) =>
+      mapProject(project, statsMap[project._id.toString()] ?? emptyStats),
+    );
+  },
 };

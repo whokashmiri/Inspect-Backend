@@ -14,8 +14,6 @@ const parseBoolean = (value, fallback = undefined) => {
   return fallback;
 };
 
-
-
 const normalizeAssetType = (value, fallback = undefined) => {
   if (value === undefined || value === null || value === "") return fallback;
 
@@ -54,10 +52,7 @@ const parseQuantity = (value, fallback = undefined) => {
 const parseObject = (value) => {
   if (!value) return {};
 
-  if (
-    typeof value === "object" &&
-    !Array.isArray(value)
-  ) {
+  if (typeof value === "object" && !Array.isArray(value)) {
     return value;
   }
 
@@ -65,9 +60,7 @@ const parseObject = (value) => {
     try {
       const parsed = JSON.parse(value);
 
-      return parsed &&
-        typeof parsed === "object" &&
-        !Array.isArray(parsed)
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
         ? parsed
         : {};
     } catch {
@@ -99,7 +92,6 @@ const parseRawData = (value) => {
   return {};
 };
 
-
 const cleanRawData = (rawData) => {
   const cleaned =
     rawData && typeof rawData === "object" && !Array.isArray(rawData)
@@ -120,7 +112,6 @@ const normalizeOptionalText = (value, fallback = undefined) => {
 
   return text || fallback;
 };
-
 
 const normalizeSingleImage = (value) => {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -185,68 +176,53 @@ const normalizeImages = (value, fallback = undefined) => {
   };
 };
 
-const normalizeImagesPartial = (
-  value,
-  fallback = undefined,
-) => {
+const normalizeImagesPartial = (value, fallback = undefined) => {
   if (value === undefined) {
     return fallback;
   }
 
   if (Array.isArray(value)) {
     return {
-      other:
-        normalizeImageArray(value),
+      other: normalizeImageArray(value),
     };
   }
 
-  if (
-    !value ||
-    typeof value !== "object"
-  ) {
+  if (!value || typeof value !== "object") {
     return fallback;
   }
 
   const result = {};
 
   if ("main" in value) {
-    result.main =
-      normalizeSingleImage(value.main);
+    result.main = normalizeSingleImage(value.main);
   }
 
   if ("plate" in value) {
-    result.plate =
-      normalizeSingleImage(value.plate);
+    result.plate = normalizeSingleImage(value.plate);
   }
 
   if ("details" in value) {
-    result.details =
-      normalizeSingleImage(value.details);
+    result.details = normalizeSingleImage(value.details);
   }
 
   if ("odometer" in value) {
-    result.odometer =
-      normalizeSingleImage(value.odometer);
+    result.odometer = normalizeSingleImage(value.odometer);
   }
 
   if ("brand" in value) {
-    result.brand =
-      normalizeSingleImage(value.brand);
+    result.brand = normalizeSingleImage(value.brand);
   }
 
   if ("other" in value) {
-    result.other =
-      normalizeImageArray(value.other);
+    result.other = normalizeImageArray(value.other);
   }
 
   if ("quick" in value) {
-    result.quick =
-      normalizeImageArray(value.quick);
+    result.quick = normalizeImageArray(value.quick);
   }
 
   return result;
 };
-
 
 export const folderAssetController = {
   async createFolder(req, res) {
@@ -260,250 +236,191 @@ export const folderAssetController = {
     return res.status(201).json(result);
   },
 
+  async createAsset(req, res) {
+    const normalizedData =
+      req.body.normalizedData === undefined
+        ? undefined
+        : parseObject(req.body.normalizedData);
+    const rawData = cleanRawData(parseRawData(req.body.rawData));
 
+    const result = await folderAssetService.createAsset({
+      userId: req.userId,
+      projectId: req.params.projectId,
 
+      parent: req.body.parent ?? req.body.folderId ?? null,
 
- async createAsset(req, res) {
+      code: req.body.code || null,
+      name: req.body.name,
 
-  const normalizedData =
-  req.body.normalizedData === undefined
-    ? undefined
-    : parseObject(
-        req.body.normalizedData,
-      );
-  const rawData = cleanRawData(parseRawData(req.body.rawData));
+      client_code: normalizeNullableText(req.body.client_code, null),
 
- const result = await folderAssetService.createAsset({
-  userId: req.userId,
-  projectId: req.params.projectId,
+      employer: normalizeNullableText(req.body.employer, null),
 
-  parent: req.body.parent ?? req.body.folderId ?? null,
+      categoryId: normalizeNullableText(req.body.categoryId, null),
+      category: normalizeNullableText(req.body.category, null),
 
-  code: req.body.code || null,
-  name: req.body.name,
+      typeId: normalizeNullableText(req.body.typeId, null),
+      type: normalizeNullableText(req.body.type, null),
 
-  client_code: normalizeNullableText(
-  req.body.client_code,
-  null,
-),
-
-employer: normalizeNullableText(
-  req.body.employer,
-  null,
-),
-
-  categoryId: normalizeNullableText(req.body.categoryId, null),
-  category: normalizeNullableText(req.body.category, null),
-
-  typeId: normalizeNullableText(req.body.typeId, null),
-  type: normalizeNullableText(req.body.type, null),
-
-  nameId: normalizeNullableText(req.body.nameId, null),
-
-  normalizedData,
-
-newAssetLocation:
-  normalizeNullableText(
-    req.body.newAssetLocation,
-    null,
-  ),
-
-  condition: normalizeNullableText(req.body.condition, undefined),
-
-  assetType: normalizeAssetType(req.body.assetType, "other"),
-
-  inspectionType: normalizeInspectionType(req.body.inspectionType, "detailed"),
-
-
-
-  quantity: parseQuantity(
-    req.body.quantity,
-    undefined,
-  ),
-
-  rawData,
-
-  brand: req.body.brand || null,
-  model: req.body.model || null,
-  manufactureYear: req.body.manufactureYear || null,
-  kilometersDriven: req.body.kilometersDriven || null,
-
-  isDone: parseBoolean(req.body.isDone, false),
-  isPresent: parseBoolean(req.body.isPresent, true),
-
-  notes: req.body.notes || null,
-
-  images: normalizeImages(req.body.images, {
-    main: null,
-    plate: null,
-    details: null,
-    odometer: null,
-    brand: null,
-    other: [],
-    quick: [],
-  }),
-
-  voiceNotes:
-    req.body.voiceNotes === undefined
-      ? undefined
-      : Array.isArray(req.body.voiceNotes)
-        ? req.body.voiceNotes
-        : [],
-});
-  return res.status(201).json(result);
-},
-async updateAsset(req, res) {
-
-  const normalizedData =
-  req.body.normalizedData === undefined
-    ? undefined
-    : parseObject(
-        req.body.normalizedData,
-      );
-  const rawData =
-  req.body.rawData === undefined
-    ? undefined
-    : cleanRawData(parseRawData(req.body.rawData));
-
-const result = await folderAssetService.updateAsset({
-  userId: req.userId,
-  assetId: req.params.assetId,
-
-  name:
-    req.body.name === undefined
-      ? undefined
-      : req.body.name,
-
-      client_code:
-  req.body.client_code === undefined
-    ? undefined
-    : normalizeNullableText(
-        req.body.client_code,
-        null,
-      ),
-
-employer:
-  req.body.employer === undefined
-    ? undefined
-    : normalizeNullableText(
-        req.body.employer,
-        null,
-      ),
-
-  categoryId:
-    req.body.categoryId === undefined
-      ? undefined
-      : normalizeNullableText(req.body.categoryId, null),
-
-  category:
-    req.body.category === undefined
-      ? undefined
-      : normalizeNullableText(req.body.category, null),
-
-  typeId:
-    req.body.typeId === undefined
-      ? undefined
-      : normalizeNullableText(req.body.typeId, null),
-
-  type:
-    req.body.type === undefined
-      ? undefined
-      : normalizeNullableText(req.body.type, null),
+      nameId: normalizeNullableText(req.body.nameId, null),
 
       normalizedData,
 
-newAssetLocation:
-  req.body.newAssetLocation === undefined
-    ? undefined
-    : normalizeNullableText(
-        req.body.newAssetLocation,
-        null,
+      newAssetLocation: normalizeNullableText(req.body.newAssetLocation, null),
+
+      condition: normalizeNullableText(req.body.condition, undefined),
+
+      assetType: normalizeAssetType(req.body.assetType, "other"),
+
+      inspectionType: normalizeInspectionType(
+        req.body.inspectionType,
+        "detailed",
       ),
 
-  nameId:
-    req.body.nameId === undefined
-      ? undefined
-      : normalizeNullableText(req.body.nameId, null),
+      quantity: parseQuantity(req.body.quantity, undefined),
 
-  condition: normalizeNullableText(
-    req.body.condition,
-    undefined,
-  ),
+      rawData,
 
-  assetType:
-    req.body.assetType === undefined
-      ? undefined
-      : normalizeAssetType(req.body.assetType),
+      brand: req.body.brand || null,
+      model: req.body.model || null,
+      manufactureYear: req.body.manufactureYear || null,
+      kilometersDriven: req.body.kilometersDriven || null,
 
-  inspectionType: normalizeInspectionType(req.body.inspectionType, undefined),
+      isDone: parseBoolean(req.body.isDone, false),
+      isPresent: parseBoolean(req.body.isPresent, true),
 
-  
+      notes: req.body.notes || null,
 
-  quantity:
-    req.body.quantity === undefined
-      ? undefined
-      : parseQuantity(
-          req.body.quantity,
-          undefined,
-        ),
+      images: normalizeImages(req.body.images, {
+        main: null,
+        plate: null,
+        details: null,
+        odometer: null,
+        brand: null,
+        other: [],
+        quick: [],
+      }),
 
-  rawData,
+      voiceNotes:
+        req.body.voiceNotes === undefined
+          ? undefined
+          : Array.isArray(req.body.voiceNotes)
+            ? req.body.voiceNotes
+            : [],
+    });
+    return res.status(201).json(result);
+  },
+  async updateAsset(req, res) {
+    const normalizedData =
+      req.body.normalizedData === undefined
+        ? undefined
+        : parseObject(req.body.normalizedData);
+    const rawData =
+      req.body.rawData === undefined
+        ? undefined
+        : cleanRawData(parseRawData(req.body.rawData));
 
-  brand:
-    req.body.brand === undefined
-      ? undefined
-      : req.body.brand,
+    const result = await folderAssetService.updateAsset({
+      userId: req.userId,
+      assetId: req.params.assetId,
 
-  model:
-    req.body.model === undefined
-      ? undefined
-      : req.body.model,
+      name: req.body.name === undefined ? undefined : req.body.name,
 
-  code:
-    req.body.code === undefined
-      ? undefined
-      : req.body.code,
+      client_code:
+        req.body.client_code === undefined
+          ? undefined
+          : normalizeNullableText(req.body.client_code, null),
 
-  manufactureYear:
-    req.body.manufactureYear === undefined
-      ? undefined
-      : req.body.manufactureYear,
+      employer:
+        req.body.employer === undefined
+          ? undefined
+          : normalizeNullableText(req.body.employer, null),
 
-  kilometersDriven:
-    req.body.kilometersDriven === undefined
-      ? undefined
-      : req.body.kilometersDriven,
+      categoryId:
+        req.body.categoryId === undefined
+          ? undefined
+          : normalizeNullableText(req.body.categoryId, null),
 
-  isDone: parseBoolean(
-    req.body.isDone,
-    undefined,
-  ),
+      category:
+        req.body.category === undefined
+          ? undefined
+          : normalizeNullableText(req.body.category, null),
 
-  isPresent: parseBoolean(
-    req.body.isPresent,
-    undefined,
-  ),
+      typeId:
+        req.body.typeId === undefined
+          ? undefined
+          : normalizeNullableText(req.body.typeId, null),
 
-  notes:
-    req.body.notes === undefined
-      ? undefined
-      : req.body.notes,
+      type:
+        req.body.type === undefined
+          ? undefined
+          : normalizeNullableText(req.body.type, null),
 
-images: normalizeImagesPartial(
-  req.body.images,
-  undefined,
-),
+      normalizedData,
 
-  voiceNotes:
-    req.body.voiceNotes === undefined
-      ? undefined
-      : Array.isArray(req.body.voiceNotes)
-        ? req.body.voiceNotes
-        : [],
-});
+      newAssetLocation:
+        req.body.newAssetLocation === undefined
+          ? undefined
+          : normalizeNullableText(req.body.newAssetLocation, null),
 
-  return res.status(200).json(result);
-},
+      nameId:
+        req.body.nameId === undefined
+          ? undefined
+          : normalizeNullableText(req.body.nameId, null),
+
+      condition: normalizeNullableText(req.body.condition, undefined),
+
+      assetType:
+        req.body.assetType === undefined
+          ? undefined
+          : normalizeAssetType(req.body.assetType),
+
+      inspectionType: normalizeInspectionType(
+        req.body.inspectionType,
+        undefined,
+      ),
+
+      quantity:
+        req.body.quantity === undefined
+          ? undefined
+          : parseQuantity(req.body.quantity, undefined),
+
+      rawData,
+
+      brand: req.body.brand === undefined ? undefined : req.body.brand,
+
+      model: req.body.model === undefined ? undefined : req.body.model,
+
+      code: req.body.code === undefined ? undefined : req.body.code,
+
+      manufactureYear:
+        req.body.manufactureYear === undefined
+          ? undefined
+          : req.body.manufactureYear,
+
+      kilometersDriven:
+        req.body.kilometersDriven === undefined
+          ? undefined
+          : req.body.kilometersDriven,
+
+      isDone: parseBoolean(req.body.isDone, undefined),
+
+      isPresent: parseBoolean(req.body.isPresent, undefined),
+
+      notes: req.body.notes === undefined ? undefined : req.body.notes,
+
+      images: normalizeImagesPartial(req.body.images, undefined),
+
+      voiceNotes:
+        req.body.voiceNotes === undefined
+          ? undefined
+          : Array.isArray(req.body.voiceNotes)
+            ? req.body.voiceNotes
+            : [],
+    });
+
+    return res.status(200).json(result);
+  },
 
   async listContents(req, res) {
     const result = await folderAssetService.listContents({
@@ -516,8 +433,6 @@ images: normalizeImagesPartial(
   },
 
   async getAssetByCode(req, res) {
-    
-
     const result = await folderAssetService.getAssetByCode({
       userId: req.userId,
       projectId: req.params.projectId,
@@ -528,115 +443,103 @@ images: normalizeImagesPartial(
   },
 
   async advancedGetRawDataKeyValues(req, res) {
-  const result = await folderAssetService.advancedGetRawDataKeyValues({
-    userId: req.userId,
-    projectId: req.params.projectId,
-    key: req.query.key?.trim(),
-  });
+    const result = await folderAssetService.advancedGetRawDataKeyValues({
+      userId: req.userId,
+      projectId: req.params.projectId,
+      key: req.query.key?.trim(),
+    });
 
-  return res.status(200).json(result);
-},
+    return res.status(200).json(result);
+  },
 
-async advancedSearchContents(req, res) {
-  let filters = [];
+  async advancedSearchContents(req, res) {
+    let filters = [];
 
-  if (req.query.filters) {
-    try {
-      filters = JSON.parse(req.query.filters);
-    } catch {
-      filters = [];
+    if (req.query.filters) {
+      try {
+        filters = JSON.parse(req.query.filters);
+      } catch {
+        filters = [];
+      }
     }
-  }
 
+    const result = await folderAssetService.advancedSearchContents({
+      userId: req.userId,
+      projectId: req.params.projectId,
+      filters,
+      search: req.query.search?.trim() || "",
+      searchBy: req.query.searchBy,
+      filter: req.query.filter || "all",
+      page: Number(req.query.page || 1),
+      limit: Number(req.query.limit || 15),
+    });
 
-  
+    return res.status(200).json(result);
+  },
 
-  const result = await folderAssetService.advancedSearchContents({
-    userId: req.userId,
-    projectId: req.params.projectId,
-    filters,
-    search: req.query.search?.trim() || "",
-    searchBy: req.query.searchBy,
-    filter: req.query.filter || "all",
-    page: Number(req.query.page || 1),
-    limit: Number(req.query.limit || 15),
-  });
+  async advancedGetRawDataKeys(req, res) {
+    const result = await folderAssetService.advancedGetRawDataKeys({
+      userId: req.userId,
+      projectId: req.params.projectId,
+    });
 
-  return res.status(200).json(result);
-},
+    return res.status(200).json(result);
+  },
 
-
-async advancedGetRawDataKeys(req, res) {
-  const result = await folderAssetService.advancedGetRawDataKeys({
-    userId: req.userId,
-    projectId: req.params.projectId,
-  });
-
-  return res.status(200).json(result);
-},
-
-
-
-async getProjectAssetLocations(req, res) {
-  const result =
-    await folderAssetService.getProjectAssetLocations({
+  async getProjectAssetLocations(req, res) {
+    const result = await folderAssetService.getProjectAssetLocations({
       userId: req.userId,
       projectId: req.params.projectId,
       parent:
-        req.query.parent === undefined
-          ? undefined
-          : req.query.parent || null,
+        req.query.parent === undefined ? undefined : req.query.parent || null,
     });
 
-  return res.status(200).json(result);
-},
+    return res.status(200).json(result);
+  },
 
-async getRecentAssets(req, res) {
-  const result =
-    await folderAssetService.getRecentAssets({
+  async getRecentAssets(req, res) {
+    const result = await folderAssetService.getRecentAssets({
       userId: req.userId,
       projectId: req.params.projectId,
       page: Number(req.query.page || 1),
       limit: Number(req.query.limit || 15),
     });
 
-  return res.status(200).json(result);
-},
-async markAssetUsed(req, res) {
-  const result =
-    await folderAssetService.markAssetUsed({
+    return res.status(200).json(result);
+  },
+  async markAssetUsed(req, res) {
+    const result = await folderAssetService.markAssetUsed({
       userId: req.userId,
       assetId: req.params.assetId,
     });
 
-  return res.status(200).json(result);
-},
+    return res.status(200).json(result);
+  },
 
-async getProjectConditions(req, res) {
-  const result = await folderAssetService.getProjectConditions({
-    userId: req.userId,
-    projectId: req.params.projectId,
-  });
-
-  return res.status(200).json(result);
-},
-
-async getProjectEmployers(req, res) {
-  const result =
-    await folderAssetService.getProjectEmployers({
+  async getProjectConditions(req, res) {
+    const result = await folderAssetService.getProjectConditions({
       userId: req.userId,
       projectId: req.params.projectId,
     });
 
-  return res.status(200).json(result);
-},
+    return res.status(200).json(result);
+  },
 
-async deleteAsset(req, res) {
-  const result = await folderAssetService.deleteAsset({
-    userId: req.userId,
-    assetId: req.params.assetId,
-  });
+  async getProjectEmployers(req, res) {
+    const result = await folderAssetService.getProjectEmployers({
+      userId: req.userId,
+      projectId: req.params.projectId,
+    });
 
-  return res.status(200).json(result);
-},
+    return res.status(200).json(result);
+  },
+
+  async deleteAsset(req, res) {
+    const result = await folderAssetService.deleteAsset({
+      userId: req.userId,
+      assetId: req.params.assetId,
+    });
+
+    return res.status(200).json(result);
+  },
 };

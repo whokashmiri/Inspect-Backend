@@ -3,7 +3,6 @@ import { RefreshToken } from "../../models/RefreshToken.js";
 import { User } from "../../models/User.js";
 import { Company } from "../../models/Company.js";
 
-
 const toId = (value) => {
   if (!value) return null;
   if (typeof value === "string") return value;
@@ -27,26 +26,26 @@ const mapCompany = (company) => {
 
 const mapUser = (doc, { includePasswordHash = false } = {}) => {
   if (!doc) return null;
-const user = {
-  id: toId(doc._id),
-  username: doc.username,
-  usernameLower: doc.usernameLower,
+  const user = {
+    id: toId(doc._id),
+    username: doc.username,
+    usernameLower: doc.usernameLower,
 
-  phone: doc.phone ?? null,
-  name: doc.name ?? null,
-  serviceCities: Array.isArray(doc.serviceCities) ? doc.serviceCities : [],
-  isProfileCompleted: doc.isProfileCompleted ?? false,
-  isPhoneVerified: doc.isPhoneVerified ?? false,
+    phone: doc.phone ?? null,
+    name: doc.name ?? null,
+    serviceCities: Array.isArray(doc.serviceCities) ? doc.serviceCities : [],
+    isProfileCompleted: doc.isProfileCompleted ?? false,
+    isPhoneVerified: doc.isPhoneVerified ?? false,
 
-  role: doc.role,
-  createdAt: doc.createdAt,
-  updatedAt: doc.updatedAt ?? null,
-  lastLoginAt: doc.lastLoginAt ?? null,
-  isBlocked: doc.isBlocked ?? false,
-  blockedAt: doc.blockedAt ?? null,
-  isDeleted: doc.isDeleted ?? false,
-  company: mapCompany(doc.company),
-};
+    role: doc.role,
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt ?? null,
+    lastLoginAt: doc.lastLoginAt ?? null,
+    isBlocked: doc.isBlocked ?? false,
+    blockedAt: doc.blockedAt ?? null,
+    isDeleted: doc.isDeleted ?? false,
+    company: mapCompany(doc.company),
+  };
 
   if (includePasswordHash) {
     user.passwordHash = doc.passwordHash;
@@ -69,26 +68,25 @@ export const userRepository = {
     return mapUser(user);
   },
 
-
   async findByPhone(phone) {
-  if (!phone) return null;
+    if (!phone) return null;
 
-  const user = await User.findOne({ phone })
-    .populate("company", "name")
-    .lean();
+    const user = await User.findOne({ phone })
+      .populate("company", "name")
+      .lean();
 
-  return mapUser(user, { includePasswordHash: true });
-},
+    return mapUser(user, { includePasswordHash: true });
+  },
 
-async create(data) {
-  const user = await User.create(data);
+  async create(data) {
+    const user = await User.create(data);
 
-  const populated = await User.findById(user._id)
-    .populate("company", "name")
-    .lean();
+    const populated = await User.findById(user._id)
+      .populate("company", "name")
+      .lean();
 
-  return mapUser(populated, { includePasswordHash: true });
-},
+    return mapUser(populated, { includePasswordHash: true });
+  },
 
   async updateLastLogin(id) {
     if (!id) return null;
@@ -96,7 +94,7 @@ async create(data) {
     const user = await User.findByIdAndUpdate(
       id,
       { lastLoginAt: new Date() },
-      { new: true }
+      { new: true },
     )
       .populate("company", "name")
       .lean();
@@ -113,38 +111,37 @@ async create(data) {
   },
 
   async updateProfile(userId, data) {
-  const user = await User.findByIdAndUpdate(
-    userId,
-    {
-      name: data.name,
-      serviceCities: data.serviceCities,
-      isProfileCompleted: true,
-    },
-    { new: true }
-  )
-    .populate("company", "name")
-    .lean();
+    const user = await User.findByIdAndUpdate(
+      userId,
+      {
+        name: data.name,
+        serviceCities: data.serviceCities,
+        isProfileCompleted: true,
+      },
+      { new: true },
+    )
+      .populate("company", "name")
+      .lean();
 
-  return mapUser(user);
-},
+    return mapUser(user);
+  },
 
+  async updatePassword(userId, passwordHash) {
+    if (!userId) return null;
 
-async updatePassword(userId, passwordHash) {
-  if (!userId) return null;
+    const user = await User.findByIdAndUpdate(
+      userId,
+      {
+        passwordHash,
+        updatedAt: new Date(),
+      },
+      { new: true },
+    )
+      .populate("company", "name")
+      .lean();
 
-  const user = await User.findByIdAndUpdate(
-    userId,
-    {
-      passwordHash,
-      updatedAt: new Date(),
-    },
-    { new: true }
-  )
-    .populate("company", "name")
-    .lean();
-
-  return mapUser(user);
-},
+    return mapUser(user);
+  },
 
   async findRefreshToken(token) {
     const doc = await RefreshToken.findOne({ token }).lean();
@@ -186,12 +183,14 @@ async updatePassword(userId, passwordHash) {
           isDeleted: true,
           deletedAt: new Date(),
         },
-      }
+      },
     );
   },
 
   async deleteAllRefreshTokens(userId) {
     if (!userId) return;
-    await RefreshToken.deleteMany({ user: new mongoose.Types.ObjectId(userId) });
+    await RefreshToken.deleteMany({
+      user: new mongoose.Types.ObjectId(userId),
+    });
   },
 };

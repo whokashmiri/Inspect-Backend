@@ -1,5 +1,3 @@
-
-
 // transactionImage.controller.js
 
 import { transactionMediaService } from "../../application/transactions/transactionImages.service.js";
@@ -11,7 +9,7 @@ export const transactionMediaController = {
 
       const media = await transactionMediaService.addMedia(
         transactionId,
-        req.body.media
+        req.body.media,
       );
 
       return res.status(201).json({
@@ -61,9 +59,8 @@ export const transactionMediaController = {
           .filter(Boolean);
       }
 
-      const media = await transactionMediaService.getMediaForOffline(
-        normalizedIds
-      );
+      const media =
+        await transactionMediaService.getMediaForOffline(normalizedIds);
 
       return res.status(200).json({
         success: true,

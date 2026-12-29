@@ -21,7 +21,4 @@ const assetSequenceSchema = new mongoose.Schema(
 
 export const AssetSequence =
   mongoose.models.AssetSequence ||
-  mongoose.model(
-    "AssetSequence",
-    assetSequenceSchema,
-  );
+  mongoose.model("AssetSequence", assetSequenceSchema);

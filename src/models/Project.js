@@ -45,41 +45,41 @@ const inspectorFileSchema = new mongoose.Schema(
       default: Date.now,
     },
 
- storage: {
-  type: String,
-  enum: ["digitalocean", "cloudinary"],
-  default: "digitalocean",
-  trim: true,
-},
+    storage: {
+      type: String,
+      enum: ["digitalocean", "cloudinary"],
+      default: "digitalocean",
+      trim: true,
+    },
 
-spacesKey: {
-  type: String,
-  trim: true,
-  default: null,
-  required() {
-    return this.storage === "digitalocean";
-  },
-},
+    spacesKey: {
+      type: String,
+      trim: true,
+      default: null,
+      required() {
+        return this.storage === "digitalocean";
+      },
+    },
 
-publicId: {
-  type: String,
-  trim: true,
-  default: null,
-  required() {
-    return this.storage === "cloudinary";
-  },
-},
+    publicId: {
+      type: String,
+      trim: true,
+      default: null,
+      required() {
+        return this.storage === "cloudinary";
+      },
+    },
 
-duration: {
-  type: Number,
-  default: null,
-},
+    duration: {
+      type: Number,
+      default: null,
+    },
 
-thumbnailUrl: {
-  type: String,
-  trim: true,
-  default: null,
-},
+    thumbnailUrl: {
+      type: String,
+      trim: true,
+      default: null,
+    },
 
     mimeType: {
       type: String,
@@ -97,7 +97,7 @@ thumbnailUrl: {
       default: [],
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const locationSchema = new mongoose.Schema(
@@ -160,7 +160,7 @@ const locationSchema = new mongoose.Schema(
       default: "",
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const inspectionAssignmentSchema = new mongoose.Schema(
@@ -204,7 +204,7 @@ const inspectionAssignmentSchema = new mongoose.Schema(
       default: Date.now,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const projectSchema = new mongoose.Schema(
@@ -308,9 +308,8 @@ const projectSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 export const Project =
-  mongoose.models.mv_projects ||
-  mongoose.model("mv_projects", projectSchema);
+  mongoose.models.mv_projects || mongoose.model("mv_projects", projectSchema);

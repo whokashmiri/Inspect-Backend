@@ -1,4 +1,4 @@
-import  AssetCategory  from "../../models/AssetCategory.js";
+import AssetCategory from "../../models/AssetCategory.js";
 
 const mapCategory = (item) => {
   if (!item) return null;
@@ -46,28 +46,28 @@ const mapAssetCategory = (doc) => {
 };
 
 export const assetCategoryRepository = {
-async findOne(options = {}) {
-  // console.log("[AssetCategory Repo]", {
-  //   modelName: AssetCategory.modelName,
-  //   collectionName: AssetCategory.collection.name,
-  // });
+  async findOne(options = {}) {
+    // console.log("[AssetCategory Repo]", {
+    //   modelName: AssetCategory.modelName,
+    //   collectionName: AssetCategory.collection.name,
+    // });
 
-  const count = await AssetCategory.countDocuments();
+    const count = await AssetCategory.countDocuments();
 
-  // console.log("[AssetCategory Repo] document count:", count);
+    // console.log("[AssetCategory Repo] document count:", count);
 
-  const query = AssetCategory.findOne();
+    const query = AssetCategory.findOne();
 
-  if (options.session) {
-    query.session(options.session);
-  }
+    if (options.session) {
+      query.session(options.session);
+    }
 
-  const document = await query.lean();
+    const document = await query.lean();
 
-  // console.log("[AssetCategory Repo] document:", document ? "FOUND" : "NOT FOUND");
+    // console.log("[AssetCategory Repo] document:", document ? "FOUND" : "NOT FOUND");
 
-  return mapAssetCategory(document);
-},
+    return mapAssetCategory(document);
+  },
 
   async findCategories(options = {}) {
     const query = AssetCategory.findOne().select({
@@ -87,27 +87,27 @@ async findOne(options = {}) {
     return (document.categories || []).map(mapCategory);
   },
 
-async findTypesByCategoryId(categoryId, options = {}) {
-  const query = AssetCategory.findOne({
-    "categories.id": categoryId,
-  }).select({
-    types: 1,
-  });
+  async findTypesByCategoryId(categoryId, options = {}) {
+    const query = AssetCategory.findOne({
+      "categories.id": categoryId,
+    }).select({
+      types: 1,
+    });
 
-  if (options.session) {
-    query.session(options.session);
-  }
+    if (options.session) {
+      query.session(options.session);
+    }
 
-  const document = await query.lean();
+    const document = await query.lean();
 
-  if (!document) {
-    return [];
-  }
+    if (!document) {
+      return [];
+    }
 
-  return (document.types || [])
-    .filter((item) => item.categoryId === categoryId)
-    .map(mapType);
-},
+    return (document.types || [])
+      .filter((item) => item.categoryId === categoryId)
+      .map(mapType);
+  },
 
   async findNamesByTypeId(typeId, options = {}) {
     const query = AssetCategory.findOne({
@@ -149,7 +149,7 @@ async findTypesByCategoryId(categoryId, options = {}) {
     }
 
     const category = document.categories?.find(
-      (item) => item.id === categoryId
+      (item) => item.id === categoryId,
     );
 
     return mapCategory(category);
@@ -199,15 +199,8 @@ async findTypesByCategoryId(categoryId, options = {}) {
     return mapName(name);
   },
 
-
-
-
-  async addCategory({
-  id,
-  label,
-}) {
-  const document =
-    await AssetCategory.findOneAndUpdate(
+  async addCategory({ id, label }) {
+    const document = await AssetCategory.findOneAndUpdate(
       {},
       {
         $push: {
@@ -222,28 +215,19 @@ async findTypesByCategoryId(categoryId, options = {}) {
       },
     ).lean();
 
-  if (!document) {
-    return null;
-  }
+    if (!document) {
+      return null;
+    }
 
-  const category =
-    document.categories?.find(
-      (item) => item.id === id,
-    );
+    const category = document.categories?.find((item) => item.id === id);
 
-  return mapCategory(category);
-},
+    return mapCategory(category);
+  },
 
-async addType({
-  id,
-  categoryId,
-  label,
-}) {
-  const document =
-    await AssetCategory.findOneAndUpdate(
+  async addType({ id, categoryId, label }) {
+    const document = await AssetCategory.findOneAndUpdate(
       {
-        "categories.id":
-          categoryId,
+        "categories.id": categoryId,
       },
       {
         $push: {
@@ -259,28 +243,19 @@ async addType({
       },
     ).lean();
 
-  if (!document) {
-    return null;
-  }
+    if (!document) {
+      return null;
+    }
 
-  const type =
-    document.types?.find(
-      (item) => item.id === id,
-    );
+    const type = document.types?.find((item) => item.id === id);
 
-  return mapType(type);
-},
+    return mapType(type);
+  },
 
-async addName({
-  id,
-  typeId,
-  label,
-}) {
-  const document =
-    await AssetCategory.findOneAndUpdate(
+  async addName({ id, typeId, label }) {
+    const document = await AssetCategory.findOneAndUpdate(
       {
-        "types.id":
-          typeId,
+        "types.id": typeId,
       },
       {
         $push: {
@@ -296,15 +271,12 @@ async addName({
       },
     ).lean();
 
-  if (!document) {
-    return null;
-  }
+    if (!document) {
+      return null;
+    }
 
-  const name =
-    document.names?.find(
-      (item) => item.id === id,
-    );
+    const name = document.names?.find((item) => item.id === id);
 
-  return mapName(name);
-},
+    return mapName(name);
+  },
 };

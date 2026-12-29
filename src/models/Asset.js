@@ -2,7 +2,6 @@
 
 import mongoose from "mongoose";
 
-
 // Media
 
 const assetImageSchema = new mongoose.Schema(
@@ -77,7 +76,6 @@ const assetVoiceNoteSchema = new mongoose.Schema(
   },
 );
 
-
 const assetImagesSchema = new mongoose.Schema(
   {
     // Vehicle only
@@ -92,7 +90,7 @@ const assetImagesSchema = new mongoose.Schema(
     },
 
     // Other only
-      main: {
+    main: {
       type: assetImageSchema,
       default: null,
     },
@@ -123,25 +121,16 @@ const assetImagesSchema = new mongoose.Schema(
   },
 );
 
-
 // Helpers
 
-
 const normalizeText = (value) => {
-  const text =
-    typeof value === "string"
-      ? value.trim()
-      : "";
+  const text = typeof value === "string" ? value.trim() : "";
 
   return text || null;
 };
 
-
 const normalizeTaxonomyId = (value) => {
-  const text =
-    typeof value === "string"
-      ? value.trim()
-      : "";
+  const text = typeof value === "string" ? value.trim() : "";
 
   return text || null;
 };
@@ -151,425 +140,355 @@ const toObjectId = (value) => {
     return null;
   }
 
-  if (
-    value instanceof
-    mongoose.Types.ObjectId
-  ) {
+  if (value instanceof mongoose.Types.ObjectId) {
     return value;
   }
 
-  if (
-    mongoose.Types.ObjectId.isValid(
-      String(value),
-    )
-  ) {
-    return new mongoose.Types.ObjectId(
-      String(value),
-    );
+  if (mongoose.Types.ObjectId.isValid(String(value))) {
+    return new mongoose.Types.ObjectId(String(value));
   }
 
   return null;
 };
 
-
 // Asset
 
-const assetSchema =
-  new mongoose.Schema(
-    {
-      assetId: {
-        type: String,
+const assetSchema = new mongoose.Schema(
+  {
+    assetId: {
+      type: String,
 
-        default: function () {
-          return this._id?.toString();
-        },
-      },
-
-
-
-      name: {
-        type: String,
-        required: true,
-        trim: true,
-      },
-
-      asset_description: {
-        type: String,
-        default: null,
-        trim: true,
-        },
-      condition: {
-        type: String,
-        default: "Good",
-        trim: true,
-        index: true,
-      },
-
-      val_tech_id: {
-  type: Number,
-  default: null,
-  immutable: true,
-  min: 1,
-},
-
-asset_source: {
-  type: String,
-  default: null,
-  trim: true,
-  index: true,
-},
-
-client_code: {
-  type: String,
-  default: null,
-  trim: true,
-  index: true,
-},
-
-employer: {
-  type: String,
-  default: null,
-  trim: true,
-  index: true,
-},
-
-      inspectionType: {
-        type: String,
-        enum: ["quick", "detailed"],
-        default: "detailed",
-        lowercase: true,
-        trim: true,
-      },
-
-      assetType: {
-        type: String,
-        enum: ["vehicle", "other"],
-        default: "other",
-        lowercase: true,
-        trim: true,
-        index: true,
-      },
-
-
-
-      categoryId: {
-        type: String,
-        default: null,
-        trim: true,
-        index: true,
-      },
-
-      category: {
-        type: String,
-        default: null,
-        trim: true,
-      },
-
-      typeId: {
-        type: String,
-        default: null,
-        trim: true,
-        index: true,
-      },
-
-      type: {
-        type: String,
-        default: null,
-        trim: true,
-      },
-
-      nameId: {
-        type: String,
-        default: null,
-        trim: true,
-        index: true,
-      },
-
-
-
-      quantity: {
-        type: Number,
-        default: 1,
-        min: 1,
-      },
-
-      brand: {
-        type: String,
-        default: null,
-        trim: true,
-      },
-
-      model: {
-        type: String,
-        default: null,
-        trim: true,
-      },
-
-      manufactureYear: {
-        type: String,
-        default: null,
-        trim: true,
-      },
-
-      kilometersDriven: {
-        type: String,
-        default: null,
-        trim: true,
-      },
-
-   
-      code: {
-        type: String,
-        default: null,
-        trim: true,
-      },
-
-      rawData: {
-        type:
-          mongoose.Schema.Types.Mixed,
-        default: {},
-      },
-
-      normalizedData: {
-  type: mongoose.Schema.Types.Mixed,
-  default: {},
-},
-
-newAssetLocation: {
-  type: String,
-  default: null,
-  trim: true,
-},
-
-updatedAt: {
-  type: Date,
-  default: null,
-  index: true,
-},
-
-      isPresent: {
-        type: Boolean,
-        default: true,
-      },
-
-      projectId: {
-        type:
-          mongoose.Schema.Types
-            .ObjectId,
-
-        ref: "Project",
-        required: true,
-        index: true,
-      },
-
-      parent: {
-        type:
-          mongoose.Schema.Types
-            .ObjectId,
-
-        ref: "Folder",
-        default: null,
-        index: true,
-      },
-
-      isAssetFolder: {
-        type: Boolean,
-        default: true,
-      },
-
-      createdBy: {
-        type:
-          mongoose.Schema.Types
-            .ObjectId,
-
-        ref: "User",
-        required: true,
-        index: true,
-      },
-
-      updatedBy: {
-  type: mongoose.Schema.Types.ObjectId,
-  ref: "User",
-  default: null,
-  index: true,
-},
-
-      // -----------------------------------------------------------------------
-      // Media
-      // -----------------------------------------------------------------------
-
-      images: {
-        type: assetImagesSchema,
-        default: () => ({}),
-      },
-
-      voiceNotes: {
-        type: [assetVoiceNoteSchema],
-        default: [],
-      },
-
-      // -----------------------------------------------------------------------
-      // Status / notes
-      // -----------------------------------------------------------------------
-
-      isDone: {
-        type: Boolean,
-        default: false,
-      },
-
-      hasNotes: {
-        type: Boolean,
-        default: false,
-      },
-
-      notes: {
-        type: String,
-        default: null,
-        trim: true,
+      default: function () {
+        return this._id?.toString();
       },
     },
-    {
-      timestamps: true,
+
+    name: {
+      type: String,
+      required: true,
+      trim: true,
     },
-  );
 
+    asset_description: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    condition: {
+      type: String,
+      default: "Good",
+      trim: true,
+      index: true,
+    },
 
-assetSchema.pre(
-  "validate",
-  function (next) {
-    const assetType = String(
-      this.assetType || "other",
-    )
-      .trim()
-      .toLowerCase();
+    val_tech_id: {
+      type: Number,
+      default: null,
+      immutable: true,
+      min: 1,
+    },
 
-    this.assetType =
-      assetType === "vehicle"
-        ? "vehicle"
-        : "other";
+    asset_source: {
+      type: String,
+      default: null,
+      trim: true,
+      index: true,
+    },
 
- 
-    const nameText =
-      normalizeText(this.name);
+    client_code: {
+      type: String,
+      default: null,
+      trim: true,
+      index: true,
+    },
 
-    if (nameText) {
-      this.name = nameText;
-    }
+    employer: {
+      type: String,
+      default: null,
+      trim: true,
+      index: true,
+    },
 
-    const conditionText =
-      normalizeText(
-        this.condition,
-      );
+    inspectionType: {
+      type: String,
+      enum: ["quick", "detailed"],
+      default: "detailed",
+      lowercase: true,
+      trim: true,
+    },
 
-    this.condition =
-      conditionText || "Good";
+    assetType: {
+      type: String,
+      enum: ["vehicle", "other"],
+      default: "other",
+      lowercase: true,
+      trim: true,
+      index: true,
+    },
 
-    const notesText =
-      normalizeText(this.notes);
+    categoryId: {
+      type: String,
+      default: null,
+      trim: true,
+      index: true,
+    },
 
-    this.notes = notesText;
-    this.hasNotes = !!notesText;
+    category: {
+      type: String,
+      default: null,
+      trim: true,
+    },
 
-    this.newAssetLocation =
-  normalizeText(
-    this.newAssetLocation,
-  );
+    typeId: {
+      type: String,
+      default: null,
+      trim: true,
+      index: true,
+    },
 
-    const quantity = Number(
-      this.quantity,
-    );
+    type: {
+      type: String,
+      default: null,
+      trim: true,
+    },
 
-    if (
-      !Number.isFinite(quantity) ||
-      quantity < 1
-    ) {
-      this.quantity = 1;
-    } else {
-      this.quantity =
-        Math.floor(quantity);
-    }
+    nameId: {
+      type: String,
+      default: null,
+      trim: true,
+      index: true,
+    },
 
-    // -------------------------------------------------------------------------
-    // Images
-    // -------------------------------------------------------------------------
+    quantity: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
 
-    if (!this.images) {
-      this.images = {};
-    }
+    brand: {
+      type: String,
+      default: null,
+      trim: true,
+    },
 
-    // -------------------------------------------------------------------------
-    // Vehicle
-    // -------------------------------------------------------------------------
+    model: {
+      type: String,
+      default: null,
+      trim: true,
+    },
 
-    if (
-      this.assetType ===
-      "vehicle"
-    ) {
-      this.quantity = 1;
+    manufactureYear: {
+      type: String,
+      default: null,
+      trim: true,
+    },
 
+    kilometersDriven: {
+      type: String,
+      default: null,
+      trim: true,
+    },
 
-      // Vehicle doesn't use AssetGallery taxonomy.
-      this.categoryId = null;
-      this.category = null;
+    code: {
+      type: String,
+      default: null,
+      trim: true,
+    },
 
-      this.typeId = null;
-      this.type = null;
+    rawData: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
 
-      this.nameId = null;
+    normalizedData: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
 
-      // Other-only image slot.
-      this.images.brand = null;
+    newAssetLocation: {
+      type: String,
+      default: null,
+      trim: true,
+    },
 
-      next();
-      return;
-    }
+    updatedAt: {
+      type: Date,
+      default: null,
+      index: true,
+    },
 
-    // -------------------------------------------------------------------------
-    // Other asset
-    // -------------------------------------------------------------------------
+    isPresent: {
+      type: Boolean,
+      default: true,
+    },
 
-    this.brand = null;
-    this.model = null;
+    projectId: {
+      type: mongoose.Schema.Types.ObjectId,
 
-    this.manufactureYear =
-      null;
+      ref: "Project",
+      required: true,
+      index: true,
+    },
 
-    this.kilometersDriven =
-      null;
+    parent: {
+      type: mongoose.Schema.Types.ObjectId,
 
-    // Normalize taxonomy IDs.
-    this.categoryId =
-      normalizeTaxonomyId(
-        this.categoryId,
-      );
+      ref: "Folder",
+      default: null,
+      index: true,
+    },
 
-    this.typeId =
-      normalizeTaxonomyId(
-        this.typeId,
-      );
+    isAssetFolder: {
+      type: Boolean,
+      default: true,
+    },
 
-    this.nameId =
-      normalizeTaxonomyId(
-        this.nameId,
-      );
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
 
-    // Preserve taxonomy labels exactly except trimming.
-    this.category =
-      normalizeText(
-        this.category,
-      );
+      ref: "User",
+      required: true,
+      index: true,
+    },
 
-    this.type =
-      normalizeText(this.type);
+    updatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
 
-    // Other assets don't use vehicle-only slots.
-    this.images.plate = null;
-    this.images.odometer =
-      null;
+    // -----------------------------------------------------------------------
+    // Media
+    // -----------------------------------------------------------------------
 
-    next();
+    images: {
+      type: assetImagesSchema,
+      default: () => ({}),
+    },
+
+    voiceNotes: {
+      type: [assetVoiceNoteSchema],
+      default: [],
+    },
+
+    // -----------------------------------------------------------------------
+    // Status / notes
+    // -----------------------------------------------------------------------
+
+    isDone: {
+      type: Boolean,
+      default: false,
+    },
+
+    hasNotes: {
+      type: Boolean,
+      default: false,
+    },
+
+    notes: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+  },
+  {
+    timestamps: true,
   },
 );
+
+assetSchema.pre("validate", function (next) {
+  const assetType = String(this.assetType || "other")
+    .trim()
+    .toLowerCase();
+
+  this.assetType = assetType === "vehicle" ? "vehicle" : "other";
+
+  const nameText = normalizeText(this.name);
+
+  if (nameText) {
+    this.name = nameText;
+  }
+
+  const conditionText = normalizeText(this.condition);
+
+  this.condition = conditionText || "Good";
+
+  const notesText = normalizeText(this.notes);
+
+  this.notes = notesText;
+  this.hasNotes = !!notesText;
+
+  this.newAssetLocation = normalizeText(this.newAssetLocation);
+
+  const quantity = Number(this.quantity);
+
+  if (!Number.isFinite(quantity) || quantity < 1) {
+    this.quantity = 1;
+  } else {
+    this.quantity = Math.floor(quantity);
+  }
+
+  // -------------------------------------------------------------------------
+  // Images
+  // -------------------------------------------------------------------------
+
+  if (!this.images) {
+    this.images = {};
+  }
+
+  // -------------------------------------------------------------------------
+  // Vehicle
+  // -------------------------------------------------------------------------
+
+  if (this.assetType === "vehicle") {
+    this.quantity = 1;
+
+    // Vehicle doesn't use AssetGallery taxonomy.
+    this.categoryId = null;
+    this.category = null;
+
+    this.typeId = null;
+    this.type = null;
+
+    this.nameId = null;
+
+    // Other-only image slot.
+    this.images.brand = null;
+
+    next();
+    return;
+  }
+
+  // -------------------------------------------------------------------------
+  // Other asset
+  // -------------------------------------------------------------------------
+
+  this.brand = null;
+  this.model = null;
+
+  this.manufactureYear = null;
+
+  this.kilometersDriven = null;
+
+  // Normalize taxonomy IDs.
+  this.categoryId = normalizeTaxonomyId(this.categoryId);
+
+  this.typeId = normalizeTaxonomyId(this.typeId);
+
+  this.nameId = normalizeTaxonomyId(this.nameId);
+
+  // Preserve taxonomy labels exactly except trimming.
+  this.category = normalizeText(this.category);
+
+  this.type = normalizeText(this.type);
+
+  // Other assets don't use vehicle-only slots.
+  this.images.plate = null;
+  this.images.odometer = null;
+
+  next();
+});
 
 // -----------------------------------------------------------------------------
 // Indexes
@@ -612,8 +531,6 @@ assetSchema.index({
   projectId: 1,
   condition: 1,
 });
-
-
 
 assetSchema.index({
   projectId: 1,
@@ -675,98 +592,84 @@ assetSchema.index({
 // Unique conditions
 // -----------------------------------------------------------------------------
 
-assetSchema.statics.getUniqueConditionsByProject =
-  async function (
-    projectId,
-  ) {
-    const objectProjectId =
-      toObjectId(projectId);
+assetSchema.statics.getUniqueConditionsByProject = async function (projectId) {
+  const objectProjectId = toObjectId(projectId);
 
-    if (!objectProjectId) {
-      return [];
-    }
+  if (!objectProjectId) {
+    return [];
+  }
 
-    const rows =
-      await this.aggregate([
-        {
-          $match: {
-            projectId:
-              objectProjectId,
+  const rows = await this.aggregate([
+    {
+      $match: {
+        projectId: objectProjectId,
 
-            condition: {
-              $type: "string",
-              $ne: "",
-            },
+        condition: {
+          $type: "string",
+          $ne: "",
+        },
+      },
+    },
+
+    {
+      $project: {
+        condition: {
+          $trim: {
+            input: "$condition",
           },
         },
+      },
+    },
 
-        {
-          $project: {
-            condition: {
-              $trim: {
-                input:
-                  "$condition",
-              },
-            },
-          },
+    {
+      $match: {
+        condition: {
+          $ne: "",
+        },
+      },
+    },
+
+    {
+      $group: {
+        _id: {
+          $toLower: "$condition",
         },
 
-        {
-          $match: {
-            condition: {
-              $ne: "",
-            },
-          },
+        label: {
+          $first: "$condition",
         },
 
-        {
-          $group: {
-            _id: {
-              $toLower:
-                "$condition",
-            },
-
-            label: {
-              $first:
-                "$condition",
-            },
-
-            count: {
-              $sum: 1,
-            },
-          },
+        count: {
+          $sum: 1,
         },
+      },
+    },
 
-        {
-          $sort: {
-            label: 1,
-          },
-        },
+    {
+      $sort: {
+        label: 1,
+      },
+    },
 
-        {
-          $project: {
-            _id: 0,
+    {
+      $project: {
+        _id: 0,
 
-            value: "$label",
+        value: "$label",
 
-            label: "$label",
+        label: "$label",
 
-            count: 1,
-          },
-        },
-      ]);
+        count: 1,
+      },
+    },
+  ]);
 
-    return rows;
-  };
-
+  return rows;
+};
 
 // -----------------------------------------------------------------------------
 // Export
 // -----------------------------------------------------------------------------
 
 export const Asset =
-  mongoose.models.assets ||
-  mongoose.model(
-    "assets",
-    assetSchema,
-  );
+  mongoose.models.assets || mongoose.model("assets", assetSchema);

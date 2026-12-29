@@ -24,8 +24,7 @@ export const assetCategoryController = {
 
     const { categoryId } = req.params;
 
-    const types =
-      await assetCategoryService.getTypesByCategoryId(categoryId);
+    const types = await assetCategoryService.getTypesByCategoryId(categoryId);
 
     res.status(200).json({
       types,
@@ -37,8 +36,7 @@ export const assetCategoryController = {
 
     const { typeId } = req.params;
 
-    const names =
-      await assetCategoryService.getNamesByTypeId(typeId);
+    const names = await assetCategoryService.getNamesByTypeId(typeId);
 
     res.status(200).json({
       names,
@@ -46,47 +44,36 @@ export const assetCategoryController = {
   },
 
   async createCategory(req, res) {
-  const category =
-    await assetCategoryService
-      .createCategory({
-        label:
-          req.body.label,
-      });
+    const category = await assetCategoryService.createCategory({
+      label: req.body.label,
+    });
 
-  return res.status(201).json({
-    category,
-  });
-},
+    return res.status(201).json({
+      category,
+    });
+  },
 
-async createType(req, res) {
-  const type =
-    await assetCategoryService
-      .createType({
-        categoryId:
-          req.params.categoryId,
+  async createType(req, res) {
+    const type = await assetCategoryService.createType({
+      categoryId: req.params.categoryId,
 
-        label:
-          req.body.label,
-      });
+      label: req.body.label,
+    });
 
-  return res.status(201).json({
-    type,
-  });
-},
+    return res.status(201).json({
+      type,
+    });
+  },
 
-async createName(req, res) {
-  const name =
-    await assetCategoryService
-      .createName({
-        typeId:
-          req.params.typeId,
+  async createName(req, res) {
+    const name = await assetCategoryService.createName({
+      typeId: req.params.typeId,
 
-        label:
-          req.body.label,
-      });
+      label: req.body.label,
+    });
 
-  return res.status(201).json({
-    name,
-  });
-},
+    return res.status(201).json({
+      name,
+    });
+  },
 };

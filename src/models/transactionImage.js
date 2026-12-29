@@ -48,9 +48,13 @@ const transactionMediaSchema = new mongoose.Schema(
       updatedAt: "updatedAt",
     },
     collection: "transaction_images",
-  }
+  },
 );
 
 export const TransactionMedia =
   mongoose.models.TransactionMedia ||
-  mongoose.model("TransactionMedia", transactionMediaSchema, "transaction_images");
+  mongoose.model(
+    "TransactionMedia",
+    transactionMediaSchema,
+    "transaction_images",
+  );

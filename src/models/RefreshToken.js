@@ -10,7 +10,7 @@ const refreshTokenSchema = new mongoose.Schema(
       required: true,
     },
   },
-  { timestamps: { createdAt: "createdAt", updatedAt: false } }
+  { timestamps: { createdAt: "createdAt", updatedAt: false } },
 );
 
 export const RefreshToken =

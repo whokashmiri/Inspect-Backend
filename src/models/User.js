@@ -22,32 +22,37 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       index: true,
-      
     },
 
     role: {
       type: String,
       required: true,
       default: "Freelance Inspector",
-      enum: ["Manager", "Inspector", "Valuator", "company_admin" , "Freelance Inspector"],
+      enum: [
+        "Manager",
+        "Inspector",
+        "Valuator",
+        "company_admin",
+        "Freelance Inspector",
+      ],
     },
 
     name: {
-  type: String,
-  trim: true,
-  default: null,
-},
+      type: String,
+      trim: true,
+      default: null,
+    },
 
-serviceCities: {
-  type: [String],
-  default: [],
-  index: true,
-},
+    serviceCities: {
+      type: [String],
+      default: [],
+      index: true,
+    },
 
-isProfileCompleted: {
-  type: Boolean,
-  default: false,
-},
+    isProfileCompleted: {
+      type: Boolean,
+      default: false,
+    },
 
     passwordHash: {
       type: String,
@@ -95,7 +100,7 @@ isProfileCompleted: {
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 userSchema.pre("save", function (next) {
@@ -106,5 +111,4 @@ userSchema.pre("save", function (next) {
   next();
 });
 
-export const User =
-  mongoose.models.User || mongoose.model("User", userSchema);
+export const User = mongoose.models.User || mongoose.model("User", userSchema);

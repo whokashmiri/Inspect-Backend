@@ -2,7 +2,6 @@
 import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-
 function getKeyFromFile(file) {
   if (file.url) {
     try {
@@ -28,7 +27,7 @@ const spacesClient = new S3Client({
 export async function createSignedInspectorFileUrl(file) {
   const key = getKeyFromFile(file);
 
-  // console.log("SIGNED FILE KEY:", key); 
+  // console.log("SIGNED FILE KEY:", key);
 
   const command = new GetObjectCommand({
     Bucket: process.env.DO_SPACES_BUCKET || "inspector-files",

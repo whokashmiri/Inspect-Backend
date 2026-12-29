@@ -21,16 +21,14 @@ export const projectController = {
     return res.status(200).json(result);
   },
 
- 
-async list(req, res) {
-  const result = await projectService.list(req.userId, {
-    companyId: req.query.companyId,
-    search: req.query.search,
-  });
+  async list(req, res) {
+    const result = await projectService.list(req.userId, {
+      companyId: req.query.companyId,
+      search: req.query.search,
+    });
 
-  return res.status(200).json(result);
-},
-
+    return res.status(200).json(result);
+  },
 
   async offlineManifest(req, res) {
     const result = await projectService.offlineManifest({
@@ -80,16 +78,16 @@ async list(req, res) {
   },
 
   async updateInspectionDetails(req, res) {
-  const result = await projectService.updateInspectionDetails({
-    userId: req.userId,
-    projectId: req.params.projectId,
-    inspectionLocation: req.body.inspectionLocation,
-    inspectionMapUrl: req.body.inspectionMapUrl,
-    inspectionDate: req.body.inspectionDate,
-  });
+    const result = await projectService.updateInspectionDetails({
+      userId: req.userId,
+      projectId: req.params.projectId,
+      inspectionLocation: req.body.inspectionLocation,
+      inspectionMapUrl: req.body.inspectionMapUrl,
+      inspectionDate: req.body.inspectionDate,
+    });
 
-  return res.status(200).json(result);
-},
+    return res.status(200).json(result);
+  },
 
   async addProjectVideo(req, res) {
     const result = await projectService.addProjectVideo({
@@ -102,7 +100,6 @@ async list(req, res) {
 
     return res.status(201).json(result);
   },
-
 
   async downloadInspectorFile(req, res) {
     const result = await projectService.getInspectorFileDownloadUrl({

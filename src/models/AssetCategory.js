@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const categorySchema = new mongoose.Schema(
   {
@@ -13,7 +13,7 @@ const categorySchema = new mongoose.Schema(
       trim: true,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const typeSchema = new mongoose.Schema(
@@ -34,7 +34,7 @@ const typeSchema = new mongoose.Schema(
       trim: true,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const nameSchema = new mongoose.Schema(
@@ -55,7 +55,7 @@ const nameSchema = new mongoose.Schema(
       trim: true,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const assetCategorySchema = new mongoose.Schema(
@@ -79,7 +79,7 @@ const assetCategorySchema = new mongoose.Schema(
     timestamps: true,
     versionKey: false,
     collection: "asset_description",
-  }
+  },
 );
 
-export default mongoose.model('AssetCategory', assetCategorySchema);
+export default mongoose.model("AssetCategory", assetCategorySchema);

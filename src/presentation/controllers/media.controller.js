@@ -6,17 +6,10 @@ import { AppError } from "../../utils/AppError.js";
 
 export const mediaController = {
   async signUpload(req, res) {
-    const {
-      projectId,
-      mediaType,
-      target = "asset",
-    } = req.body;
+    const { projectId, mediaType, target = "asset" } = req.body;
 
     if (!projectId || !mediaType) {
-      throw new AppError(
-        "projectId and mediaType are required",
-        400
-      );
+      throw new AppError("projectId and mediaType are required", 400);
     }
 
     if (!["image", "voice", "video"].includes(mediaType)) {
@@ -29,10 +22,7 @@ export const mediaController = {
 
     if (target === "project") {
       if (mediaType !== "video") {
-        throw new AppError(
-          "Only videos can be uploaded to projects",
-          400
-        );
+        throw new AppError("Only videos can be uploaded to projects", 400);
       }
 
       // Verify project access before issuing the signature.
@@ -56,11 +46,9 @@ export const mediaController = {
       folder = "assets/images";
     }
 
-    const resourceType =
-      mediaType === "image" ? "image" : "video";
+    const resourceType = mediaType === "image" ? "image" : "video";
 
-    const publicId =
-      `ABM${projectId}_${target}_${mediaType}_${Date.now()}`;
+    const publicId = `ABM${projectId}_${target}_${mediaType}_${Date.now()}`;
 
     const signature = cloudinary.utils.api_sign_request(
       {
@@ -68,7 +56,7 @@ export const mediaController = {
         folder,
         public_id: publicId,
       },
-      process.env.CLOUDINARY_API_SECRET
+      process.env.CLOUDINARY_API_SECRET,
     );
 
     return res.status(200).json({

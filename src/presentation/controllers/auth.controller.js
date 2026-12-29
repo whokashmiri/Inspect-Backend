@@ -16,9 +16,9 @@ export const authController = {
   },
 
   async completeProfile(req, res) {
-  const result = await authService.completeProfile(req.userId, req.body);
-  res.json(result);
-},
+    const result = await authService.completeProfile(req.userId, req.body);
+    res.json(result);
+  },
 
   async setSignupPassword(req, res) {
     console.log("signup/set-password/post");
@@ -27,27 +27,26 @@ export const authController = {
     res.status(201).json(result);
   },
 
-
   async requestPasswordResetOtp(req, res) {
-  console.log("forgot-password/request-otp/post");
+    console.log("forgot-password/request-otp/post");
 
-  const result = await authService.requestPasswordResetOtp(req.body);
-  res.status(200).json(result);
-},
+    const result = await authService.requestPasswordResetOtp(req.body);
+    res.status(200).json(result);
+  },
 
-async verifyPasswordResetOtp(req, res) {
-  console.log("forgot-password/verify-otp/post");
+  async verifyPasswordResetOtp(req, res) {
+    console.log("forgot-password/verify-otp/post");
 
-  const result = await authService.verifyPasswordResetOtp(req.body);
-  res.status(200).json(result);
-},
+    const result = await authService.verifyPasswordResetOtp(req.body);
+    res.status(200).json(result);
+  },
 
-async resetPassword(req, res) {
-  console.log("forgot-password/reset/post");
+  async resetPassword(req, res) {
+    console.log("forgot-password/reset/post");
 
-  const result = await authService.resetPassword(req.body);
-  res.status(200).json(result);
-},
+    const result = await authService.resetPassword(req.body);
+    res.status(200).json(result);
+  },
 
   async login(req, res) {
     console.log("login/post");

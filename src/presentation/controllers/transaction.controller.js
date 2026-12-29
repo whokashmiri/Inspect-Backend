@@ -30,7 +30,7 @@ export const transactionController = {
         {
           page: req.query.page,
           limit: req.query.limit,
-        }
+        },
       );
 
       return res.status(200).json({
@@ -52,7 +52,7 @@ export const transactionController = {
         {
           page: req.query.page,
           limit: req.query.limit,
-        }
+        },
       );
 
       return res.status(200).json({
@@ -74,7 +74,7 @@ export const transactionController = {
       const transaction = await transactionService.updateInspectionData(
         getAuthUser(req),
         transactionId,
-        req.body
+        req.body,
       );
 
       return res.status(200).json({
@@ -96,7 +96,7 @@ export const transactionController = {
 
       const transaction = await transactionService.getTransactionDetails(
         getAuthUser(req),
-        transactionId
+        transactionId,
       );
 
       return res.status(200).json({
@@ -117,7 +117,7 @@ export const transactionController = {
 
       const transaction = await transactionService.markTransactionOpened(
         getAuthUser(req),
-        transactionId
+        transactionId,
       );
 
       return res.status(200).json({
@@ -134,25 +134,26 @@ export const transactionController = {
   },
 
   async searchCompanyTransactions(req, res) {
-  try {
-    const result = await transactionService.searchCompanyTransactionsByAssignmentNumber(
-      getAuthUser(req),
-      {
-        assignmentNumber: req.query.assignmentNumber,
-        page: req.query.page,
-        limit: req.query.limit,
-      }
-    );
+    try {
+      const result =
+        await transactionService.searchCompanyTransactionsByAssignmentNumber(
+          getAuthUser(req),
+          {
+            assignmentNumber: req.query.assignmentNumber,
+            page: req.query.page,
+            limit: req.query.limit,
+          },
+        );
 
-    return res.status(200).json({
-      success: true,
-      ...result,
-    });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message,
-    });
-  }
-},
+      return res.status(200).json({
+        success: true,
+        ...result,
+      });
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  },
 };
