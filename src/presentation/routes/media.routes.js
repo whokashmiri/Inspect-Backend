@@ -8,7 +8,7 @@ const router = Router();
 router.post(
   "/sign-upload",
   authenticate,
-  asyncWrap(mediaController.signUpload)
+  asyncWrap(mediaController.signUpload),
 );
 
 export default router;

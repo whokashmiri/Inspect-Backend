@@ -15,56 +15,55 @@ router.post("/", authenticate, projectController.create);
 router.get(
   "/:projectId/offline-manifest",
   authenticate,
-  projectController.offlineManifest
+  projectController.offlineManifest,
 );
 
 router.get(
   "/:projectId/offline-changes",
   authenticate,
-  projectController.offlineChanges
+  projectController.offlineChanges,
 );
 
 router.patch(
   "/:projectId/workflow",
   authenticate,
-  projectController.updateWorkflow
+  projectController.updateWorkflow,
 );
-
 
 router.patch(
   "/:projectId/inspection-details",
   authenticate,
-  projectController.updateInspectionDetails
+  projectController.updateInspectionDetails,
 );
 
 router.post(
   "/:projectId/videos",
   authenticate,
-  projectController.addProjectVideo
+  projectController.addProjectVideo,
 );
 
 router.get(
   "/:projectId/locations",
   authenticate,
-  projectController.listLocations
+  projectController.listLocations,
 );
 
 router.get(
   "/:projectId/inspector-files",
   authenticate,
-  projectController.listInspectorFiles
+  projectController.listInspectorFiles,
 );
 
 router.get(
   "/:projectId/inspector-files/:fileId/download",
   authenticate,
-  projectController.downloadInspectorFile
+  projectController.downloadInspectorFile,
 );
 
 router.get(
   "/:projectId/inspector-files/:fileId",
   authenticate,
-  projectController.getInspectorFile
+  projectController.getInspectorFile,
 );
 
 export default router;

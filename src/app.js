@@ -8,8 +8,6 @@ import mediaRoutes from "./presentation/routes/media.routes.js";
 import transactionRoutes from "./presentation/routes/transaction.routes.js";
 import assetCategoryRoutes from "./presentation/routes/assetCategory.routes.js";
 
-
-
 const app = express();
 
 app.use(express.json());
@@ -20,7 +18,7 @@ app.get("/", (_req, res) => {
 
 // Public (no auth) privacy policy page – used for app store listings.
 const privacyPolicyPath = fileURLToPath(
-  new URL("./presentation/public/privacy-policy.html", import.meta.url)
+  new URL("./presentation/public/privacy-policy.html", import.meta.url),
 );
 app.get(["/privacy-policy", "/privacy"], (_req, res) => {
   res.sendFile(privacyPolicyPath);
@@ -28,12 +26,11 @@ app.get(["/privacy-policy", "/privacy"], (_req, res) => {
 
 // Public (no auth) account deletion request page – required by app stores.
 const deleteAccountPath = fileURLToPath(
-  new URL("./presentation/public/delete-account.html", import.meta.url)
+  new URL("./presentation/public/delete-account.html", import.meta.url),
 );
 app.get(["/delete-account", "/account-deletion"], (_req, res) => {
   res.sendFile(deleteAccountPath);
 });
-
 
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/projects", projectRoutes);

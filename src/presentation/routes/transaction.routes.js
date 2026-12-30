@@ -12,12 +12,7 @@ const router = express.Router();
 |--------------------------------------------------------------------------
 */
 
-router.get(
-  "/",
-  authenticate,
-  transactionController.listTransactions
-);
-
+router.get("/", authenticate, transactionController.listTransactions);
 
 /*
 |--------------------------------------------------------------------------
@@ -28,10 +23,8 @@ router.get(
 router.get(
   "/company/download",
   authenticate,
-  transactionController.downloadCompanyTransactions
+  transactionController.downloadCompanyTransactions,
 );
-
-
 
 /*
 |--------------------------------------------------------------------------
@@ -42,48 +35,38 @@ router.get(
 router.get(
   "/company",
   authenticate,
-  transactionController.listCompanyTransactions
+  transactionController.listCompanyTransactions,
 );
-
 
 router.get(
   "/company/search",
   authenticate,
-  transactionController.searchCompanyTransactions
+  transactionController.searchCompanyTransactions,
 );
-
 
 router.post(
   "/media/offline",
   authenticate,
-  transactionMediaController.getOfflineMedia
+  transactionMediaController.getOfflineMedia,
 );
-
 
 router.delete(
   "/media/:mediaId",
   authenticate,
-  transactionMediaController.deleteMedia
+  transactionMediaController.deleteMedia,
 );
-
 
 router.get(
   "/:transactionId/media",
   authenticate,
-  transactionMediaController.getMedia
+  transactionMediaController.getMedia,
 );
 
 router.post(
   "/:transactionId/media",
   authenticate,
-  transactionMediaController.addMedia
+  transactionMediaController.addMedia,
 );
-
-
-
-
-
-
 
 /*
 |--------------------------------------------------------------------------
@@ -94,7 +77,7 @@ router.post(
 router.get(
   "/:transactionId",
   authenticate,
-  transactionController.getTransactionDetails
+  transactionController.getTransactionDetails,
 );
 
 /*
@@ -106,7 +89,7 @@ router.get(
 router.patch(
   "/:transactionId/open",
   authenticate,
-  transactionController.markTransactionOpened
+  transactionController.markTransactionOpened,
 );
 
 /*
@@ -118,7 +101,7 @@ router.patch(
 router.patch(
   "/:transactionId/inspection-data",
   authenticate,
-  transactionController.updateInspectionData
+  transactionController.updateInspectionData,
 );
 
 /*
@@ -126,10 +109,5 @@ router.patch(
 | Transaction Media
 |--------------------------------------------------------------------------
 */
-
-
-
-
-
 
 export default router;

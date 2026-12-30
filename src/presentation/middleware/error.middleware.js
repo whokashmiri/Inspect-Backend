@@ -1,6 +1,3 @@
-
-
-
 // error.middleware.js
 import { AppError } from "../../utils/AppError.js";
 

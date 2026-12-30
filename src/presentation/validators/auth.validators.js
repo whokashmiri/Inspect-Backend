@@ -1,11 +1,9 @@
 import { z } from "zod";
 
-
 export const loginSchema = z.object({
   username: z.string().trim().min(1, "Username is required"),
   password: z.string().min(1, "Password is required"),
 });
-
 
 export const refreshSchema = z.object({
   refreshToken: z.string().min(1, "Refresh token is required"),
@@ -18,7 +16,6 @@ export const completeProfileSchema = z.object({
     .array(z.string().trim().min(1))
     .min(1, "At least one city is required"),
 });
-
 
 export const requestSignupOtpSchema = z.object({
   phone: z.string().trim().min(1, "Phone number is required"),
@@ -36,12 +33,16 @@ export const verifySignupOtpSchema = z.object({
 export const setSignupPasswordSchema = z.object({
   setupToken: z.string().min(1, "Setup token is required"),
 
-  password: z
-    .string()
-    .min(6, "Password must be at least 6 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
 
   role: z
-    .enum(["Manager", "Inspector", "Valuator", "company_admin" , "Freelance Inspector"])
+    .enum([
+      "Manager",
+      "Inspector",
+      "Valuator",
+      "company_admin",
+      "Freelance Inspector",
+    ])
     .optional()
     .default("Freelance Inspector"),
 });
@@ -67,9 +68,7 @@ export const deleteAccountSchema = z.object({
 export const resetPasswordSchema = z.object({
   resetToken: z.string().min(1, "Reset token is required"),
 
-  password: z
-    .string()
-    .min(6, "Password must be at least 6 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 const offlineIdSchema = z
@@ -81,7 +80,9 @@ const offlineIdSchema = z
 const optionalOfflineId = z
   .union([offlineIdSchema, z.literal(""), z.null()])
   .optional()
-  .transform((value) => (value === "" || value === null ? null : value ?? null));
+  .transform((value) =>
+    value === "" || value === null ? null : (value ?? null),
+  );
 
 const emptyToUndefined = (value) => (value === "" ? undefined : value);
 
@@ -97,10 +98,7 @@ const uploadedImageSchema = z.object({
 
   publicId: z.string().optional().nullable(),
 
-  mediaType: z
-    .enum(["image", "video"])
-    .optional()
-    .default("image"),
+  mediaType: z.enum(["image", "video"]).optional().default("image"),
 
   mimeType: z.string().optional().nullable(),
 
@@ -108,7 +106,6 @@ const uploadedImageSchema = z.object({
 
   thumbnailUrl: z.string().url("Invalid thumbnail URL").optional().nullable(),
 });
-
 
 const assetImagesObjectSchema = z.object({
   main: uploadedImageSchema.optional().nullable(),
@@ -120,14 +117,13 @@ const assetImagesObjectSchema = z.object({
   quick: z.array(uploadedImageSchema).optional(),
 });
 
-
 const assetImagesPayloadSchema = z.union([
   assetImagesObjectSchema,
   z.array(uploadedImageSchema),
 ]);
 
 const emptyImagesDefault = {
-  main:null,
+  main: null,
   plate: null,
   details: null,
   odometer: null,
@@ -162,7 +158,6 @@ const assetTypePreprocess = (value) => {
   return normalized === "vehicle" ? "vehicle" : "other";
 };
 
-
 const numberPreprocess = (value) => {
   if (value === "" || value === null || value === undefined) return undefined;
 
@@ -192,16 +187,12 @@ const nullableStringTrimPreprocess = (value) => {
 
 const taxonomyStringSchema = z.preprocess(
   nullableStringTrimPreprocess,
-  z.string().max(200).optional().nullable()
+  z.string().max(200).optional().nullable(),
 );
 const optionalNullableTextSchema = (maxLength, message) =>
   z.preprocess(
     nullableStringTrimPreprocess,
-    z
-      .string()
-      .max(maxLength, message)
-      .optional()
-      .nullable()
+    z.string().max(maxLength, message).optional().nullable(),
   );
 
 export const createFolderSchema = z.object({
@@ -209,54 +200,41 @@ export const createFolderSchema = z.object({
   parentId: optionalOfflineId,
 });
 
-
 export const createAssetSchema = z.object({
   name: z.string().trim().min(1, "Asset name is required"),
-  client_code: optionalNullableTextSchema(
-  150,
-  "Client code is too long",
-),
+  client_code: optionalNullableTextSchema(150, "Client code is too long"),
 
-employer: optionalNullableTextSchema(
-  300,
-  "Employer is too long",
-),
+  employer: optionalNullableTextSchema(300, "Employer is too long"),
   categoryId: taxonomyStringSchema,
-category: taxonomyStringSchema,
+  category: taxonomyStringSchema,
 
-typeId: taxonomyStringSchema,
-type: taxonomyStringSchema,
+  typeId: taxonomyStringSchema,
+  type: taxonomyStringSchema,
 
-nameId: taxonomyStringSchema,
+  nameId: taxonomyStringSchema,
 
   parent: optionalOfflineId,
-  rawData: z.preprocess(
-  jsonPreprocess,
-  z.any().optional()
-),
+  rawData: z.preprocess(jsonPreprocess, z.any().optional()),
 
-// normalizedData: z.preprocess(
-//   jsonPreprocess,
-//   z.record(z.any()).optional()
-// ),
-newAssetLocation: z.preprocess(
-  nullableStringTrimPreprocess,
-  z.string()
-    .max(300, "Asset location is too long")
-    .optional()
-    .nullable()
-),
+  // normalizedData: z.preprocess(
+  //   jsonPreprocess,
+  //   z.record(z.any()).optional()
+  // ),
+  newAssetLocation: z.preprocess(
+    nullableStringTrimPreprocess,
+    z.string().max(300, "Asset location is too long").optional().nullable(),
+  ),
 
   rawData: z.preprocess(jsonPreprocess, z.any().optional()),
 
-condition: z.preprocess(
-  nullableStringTrimPreprocess,
-  z.string().max(80, "Condition is too long").optional().nullable()
-),
+  condition: z.preprocess(
+    nullableStringTrimPreprocess,
+    z.string().max(80, "Condition is too long").optional().nullable(),
+  ),
 
   assetType: z.preprocess(
     assetTypePreprocess,
-    z.enum(["vehicle", "other"]).optional()
+    z.enum(["vehicle", "other"]).optional(),
   ),
 
   inspectionType: z.preprocess(
@@ -264,68 +242,52 @@ condition: z.preprocess(
       value === "" || value === null || value === undefined
         ? undefined
         : String(value).trim().toLowerCase(),
-    z.enum(["quick", "detailed"]).optional()
+    z.enum(["quick", "detailed"]).optional(),
   ),
-
 
   quantity: z.preprocess(
     numberPreprocess,
-    z.number().int().min(1).optional().nullable()
+    z.number().int().min(1).optional().nullable(),
   ),
 
   brand: z.preprocess(emptyToUndefined, z.string().optional().nullable()),
   model: z.preprocess(emptyToUndefined, z.string().optional().nullable()),
   code: z.preprocess(emptyToUndefined, z.string().optional().nullable()),
 
-  isDone: z.preprocess(
-    booleanPreprocess,
-    z.boolean().optional().nullable()
-  ),
+  isDone: z.preprocess(booleanPreprocess, z.boolean().optional().nullable()),
 
-  notes: z.preprocess(
-    emptyToUndefined,
-    z.string().optional().nullable()
-  ),
+  notes: z.preprocess(emptyToUndefined, z.string().optional().nullable()),
 
-  isPresent: z.preprocess(
-    booleanPreprocess,
-    z.boolean().optional().nullable()
-  ),
+  isPresent: z.preprocess(booleanPreprocess, z.boolean().optional().nullable()),
 
   manufactureYear: z.preprocess(
     emptyToUndefined,
-    z.string().optional().nullable()
+    z.string().optional().nullable(),
   ),
 
   kilometersDriven: z.preprocess(
     emptyToUndefined,
-    z.string().optional().nullable()
+    z.string().optional().nullable(),
   ),
 
   // New assets get a fully-shaped images object by default so downstream
   // code always sees plate/details/odometer/brand/other present.
   images: z.preprocess(
     jsonPreprocess,
-    assetImagesPayloadSchema.optional().default(emptyImagesDefault)
+    assetImagesPayloadSchema.optional().default(emptyImagesDefault),
   ),
 
   voiceNotes: z.preprocess(
     jsonPreprocess,
-    z.array(uploadedVoiceNoteSchema).optional().default([])
+    z.array(uploadedVoiceNoteSchema).optional().default([]),
   ),
 });
 
 export const updateAssetSchema = z.object({
   name: z.preprocess(emptyToUndefined, z.string().optional().nullable()),
-  client_code: optionalNullableTextSchema(
-  150,
-  "Client code is too long",
-),
+  client_code: optionalNullableTextSchema(150, "Client code is too long"),
 
-employer: optionalNullableTextSchema(
-  300,
-  "Employer is too long",
-),
+  employer: optionalNullableTextSchema(300, "Employer is too long"),
   categoryId: taxonomyStringSchema,
   category: taxonomyStringSchema,
 
@@ -336,27 +298,24 @@ employer: optionalNullableTextSchema(
 
   rawData: z.preprocess(jsonPreprocess, z.any().optional()),
 
-//   normalizedData: z.preprocess(
-//   jsonPreprocess,
-//   z.record(z.any()).optional()
-// ),
+  //   normalizedData: z.preprocess(
+  //   jsonPreprocess,
+  //   z.record(z.any()).optional()
+  // ),
 
-newAssetLocation: z.preprocess(
-  nullableStringTrimPreprocess,
-  z.string()
-    .max(300, "Asset location is too long")
-    .optional()
-    .nullable()
-),
+  newAssetLocation: z.preprocess(
+    nullableStringTrimPreprocess,
+    z.string().max(300, "Asset location is too long").optional().nullable(),
+  ),
 
- condition: z.preprocess(
-  nullableStringTrimPreprocess,
-  z.string().max(80, "Condition is too long").optional().nullable()
-),
+  condition: z.preprocess(
+    nullableStringTrimPreprocess,
+    z.string().max(80, "Condition is too long").optional().nullable(),
+  ),
 
   assetType: z.preprocess(
     assetTypePreprocess,
-    z.enum(["vehicle", "other"]).optional()
+    z.enum(["vehicle", "other"]).optional(),
   ),
 
   inspectionType: z.preprocess(
@@ -364,42 +323,32 @@ newAssetLocation: z.preprocess(
       value === "" || value === null || value === undefined
         ? undefined
         : String(value).trim().toLowerCase(),
-    z.enum(["quick", "detailed"]).optional()
+    z.enum(["quick", "detailed"]).optional(),
   ),
-
 
   quantity: z.preprocess(
     numberPreprocess,
-    z.number().int().min(1).optional().nullable()
+    z.number().int().min(1).optional().nullable(),
   ),
 
   brand: z.preprocess(emptyToUndefined, z.string().optional().nullable()),
   model: z.preprocess(emptyToUndefined, z.string().optional().nullable()),
   code: z.preprocess(emptyToUndefined, z.string().optional().nullable()),
 
-  isDone: z.preprocess(
-    booleanPreprocess,
-    z.boolean().optional().nullable()
-  ),
+  isDone: z.preprocess(booleanPreprocess, z.boolean().optional().nullable()),
 
-  notes: z.preprocess(
-    emptyToUndefined,
-    z.string().optional().nullable()
-  ),
+  notes: z.preprocess(emptyToUndefined, z.string().optional().nullable()),
 
-  isPresent: z.preprocess(
-    booleanPreprocess,
-    z.boolean().optional().nullable()
-  ),
+  isPresent: z.preprocess(booleanPreprocess, z.boolean().optional().nullable()),
 
   manufactureYear: z.preprocess(
     emptyToUndefined,
-    z.string().optional().nullable()
+    z.string().optional().nullable(),
   ),
 
   kilometersDriven: z.preprocess(
     emptyToUndefined,
-    z.string().optional().nullable()
+    z.string().optional().nullable(),
   ),
 
   // No default here on purpose: omitting "images" entirely on update means
@@ -410,6 +359,6 @@ newAssetLocation: z.preprocess(
 
   voiceNotes: z.preprocess(
     jsonPreprocess,
-    z.array(uploadedVoiceNoteSchema).optional().default([])
+    z.array(uploadedVoiceNoteSchema).optional().default([]),
   ),
 });

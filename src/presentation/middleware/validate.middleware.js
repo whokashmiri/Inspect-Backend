@@ -5,8 +5,6 @@ export function validate(schema) {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
-     
-
       const errors = result.error?.errors ?? [];
       const message =
         errors.length > 0
